@@ -1,0 +1,68 @@
+.collapsible {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column; /* header on top, body fills below */
+    margin: 0;  /* remove outer margin */
+    border: none; /* optional, if you don’t want BC double borders */
+}
+
+.collapsible-header {
+    background: #f7f7f7;
+    padding: 3px 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    font-size: 10.5pt !important;
+    font-family: "Segoe UI", "Segoe WP", Segoe, device-segoe, Tahoma, Helvetica, Arial, sans-serif !important;
+}
+
+.collapsible-header .arrow {
+    margin-left: 6px;
+    font-size: 13px;
+    transition: transform 0.2s ease;
+}
+
+.collapsible-header.expanded .arrow {
+    transform: rotate(90deg);
+}
+
+.collapsible-body {
+    flex: 1; /* take remaining space */
+    padding: 8px 10px;
+    border-top: 1px solid #eee;
+    display: block; /* default expanded */
+    overflow-y: auto;    /* scrolling only inside */
+    margin: 0;
+}
+
+td{
+    padding-left: 1px;
+}
+
+.length-row {
+    padding: 2px 0;
+    color: #00838F;
+    font-size: 10.5pt !important;
+    font-family: "Segoe UI", "Segoe WP", Segoe, device-segoe, Tahoma, Helvetica, Arial, sans-serif !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    text-transform: none !important;
+}
+
+#controlAddIn {
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    overflow: hidden; /* remove scrollbars if not needed */
+    background: white; /* optional, to match BC */
+}
+
+
+
+
+
+
