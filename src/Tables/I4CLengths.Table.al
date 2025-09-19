@@ -1,0 +1,471 @@
+table 50111 "I4C Lengths"
+{
+    DataClassification = CustomerContent;
+    DataCaptionFields = "Source Id", "Item No.";
+    Caption = 'Lengths';
+
+    fields
+    {
+        field(14; "Entry No."; Integer)
+        {
+            Caption = 'Entry No.';
+            AutoIncrement = true;
+        }
+
+        field(1; "Source Type"; Integer)
+        {
+            Caption = 'Source Type';
+        }
+        field(2; "Source Subtype"; Option)
+        {
+            Caption = 'Source Subtype';
+            OptionCaption = '0,1,2,3,4,5,6,7,8,9,10';
+            OptionMembers = "0","1","2","3","4","5","6","7","8","9","10";
+        }
+        field(3; "Source ID"; Code[20])
+        {
+            Caption = 'Document No.';
+            NotBlank = true;
+            TableRelation =
+                    if ("Source Type" = const(37)) "Sales Line"."Document No."
+            else if ("Source Type" = const(39)) "Purchase Line"."Document No.";
+        }
+        field(4; "Source Batch Name"; Code[10])
+        {
+            Caption = 'Source Batch Name';
+        }
+        field(5; "Source Prod. Order Line"; Integer)
+        {
+            Caption = 'Source Prod. Order Line';
+        }
+        field(6; "Source Ref. No."; Integer)
+        {
+            Caption = 'Line No.';
+        }
+
+        field(7; "Source SystemId"; Guid)
+        {
+            Caption = 'Source System id';
+            NotBlank = true;
+            TableRelation =
+                    if ("Source Type" = const(37)) "Sales Line".SystemId
+            else if ("Source Type" = const(39)) "Purchase Line".SystemId;
+        }
+
+        field(15; "Length Actual"; Decimal)
+        {
+            Caption = 'Length Actual';
+        }
+
+        field(8; "Length In order Unit"; Decimal)
+        {
+            Caption = 'Length Ordered';
+        }
+
+        field(9; "Item No."; Code[20])
+        {
+            Caption = 'Item No.';
+            TableRelation = Item;
+        }
+        field(10; "Lot No."; Code[50])
+        {
+            Caption = 'Lot No.';
+        }
+
+        field(11; "Post"; Boolean)
+        {
+            Caption = 'Post';
+        }
+
+        field(12; "Invoice"; Boolean)
+        {
+            Caption = 'Invoice';
+        }
+
+        field(13; "Location Code"; Code[10])
+        {
+            FieldClass = FlowField;
+            CalcFormula = lookup("Sales Line"."Location Code" where(SystemId = field("Source SystemId")));
+        }
+
+        field(16; "Tolerance Type"; Enum "I4C Tolerance Type")
+        {
+            Caption = 'Tolerance Type';
+            DataClassification = CustomerContent;
+            trigger OnValidate()
+            begin
+                if ("Source Type" = Database::"Sales Line") and ("Lot No." <> '') then
+                    Error(CannotEditTolerance);
+            end;
+        }
+
+        field(17; "Under Delivery"; Integer)
+        {
+            Caption = 'Under Delivery';
+            DataClassification = CustomerContent;
+            Editable = true;
+            trigger OnValidate()
+            begin
+                if ("Tolerance Type" = "Tolerance Type"::"Min/Max") then begin
+
+                    if ("Under Delivery" > "Length In order Unit") then
+                        Error(CannotUpdateUnderAndOverDeliveryForMinMax);
+                end
+                else begin
+                    if ("Under Delivery" > 100) then
+                        Error(CannotUpdateUnderAndOverDeliveryForPercent);
+                end;
+            end;
+        }
+
+        field(18; "Over Delivery"; Integer)
+        {
+            Caption = 'Over Delivery';
+            DataClassification = CustomerContent;
+            Editable = true;
+            trigger OnValidate()
+            begin
+                if ("Tolerance Type" = "Tolerance Type"::"Min/Max") then begin
+
+                    if ("Over Delivery" > "Length In order Unit") then
+                        Error(CannotUpdateUnderAndOverDeliveryForMinMax);
+                end
+                else begin
+                    if ("Over Delivery" > 100) then
+                        Error(CannotUpdateUnderAndOverDeliveryForPercent);
+                end;
+            end;
+        }
+
+        field(19; "Reservation Entry No"; Integer)
+        {
+            Caption = 'Reservation Entry No';
+            Editable = false;
+            DataClassification = ToBeClassified;
+        }
+        field(20; "Status Issue"; Enum "I4C Length Status Issue")
+        {
+            Caption = 'Length Status';
+            DataClassification = CustomerContent;
+        }
+
+        field(21; "Status Receipt"; Enum "I4C Length Status Receipt")
+        {
+            Caption = 'Length Status';
+            DataClassification = CustomerContent;
+        }
+
+        field(22; "Is Cutting Required"; Boolean)
+        {
+            Caption = 'Requires Cutting?';
+            DataClassification = CustomerContent;
+            Editable = false;
+        }
+    }
+
+    keys
+    {
+        key(PK; "Entry No.") { Clustered = true; }
+
+        key(Identification;
+        "Source Type",
+                    "Source Subtype",
+                    "Source ID",
+                    "Source Ref. No.",
+                    "Source Prod. Order Line",
+                    "Source Batch Name",
+                    "Lot No.")
+        {
+
+        }
+    }
+
+    trigger OnDelete()
+    begin
+
+        if ("Status Issue" <> "Status Issue"::Open) then
+            Error(CannotDeleteLengthHavingStatus, "Status Issue");
+
+        if ("Status Receipt" <> "Status Receipt"::Blank) then
+            Error(CannotDeleteLengthHavingStatus, "Status Receipt");
+    end;
+
+    procedure GetTotalLengthFromTypeAndSourceSystemId(
+        sourceType: Integer;
+        sourceSystemId: Guid): Decimal
+    var
+        lengths: Record "I4C Lengths";
+    begin
+        lengths.SetRange("Source Type", sourceType);
+        lengths.SetRange("Source SystemId", sourceSystemId);
+
+        lengths.CalcSums("Length Actual"); // This calculates the total sum of the "Length" field
+        exit(lengths."Length Actual");     // Returns the sum
+    end;
+
+    procedure GetTotalLengthForInvoicingFromTypeAndSourceSystemId(
+        sourceType: Integer;
+        sourceSystemId: Guid): Decimal
+    var
+        lengths: Record "I4C Lengths";
+    begin
+        lengths.SetRange("Source Type", sourceType);
+        lengths.SetRange("Source SystemId", sourceSystemId);
+        lengths.SetRange(Invoice, true);
+
+        lengths.CalcSums("Length In order Unit"); // This calculates the total sum of the "Length" field
+        exit(lengths."Length In order Unit");     // Returns the sum
+    end;
+
+    procedure GetTotalLengthForPostingFromTypeAndSourceSystemId(
+        sourceType: Integer;
+        sourceSystemId: Guid): Decimal
+    var
+        lengths: Record "I4C Lengths";
+    begin
+        lengths.SetRange("Source Type", sourceType);
+        lengths.SetRange("Source SystemId", sourceSystemId);
+        lengths.SetRange(Post, true);
+
+        lengths.CalcSums("Length In order Unit"); // This calculates the total sum of the "Length" field
+        exit(lengths."Length In order Unit");     // Returns the sum
+    end;
+
+    procedure SetSourceFilter(SourceType: Integer; SourceSubtype: Integer; SourceID: Code[20]; SourceRefNo: Integer; SourceKey: Boolean)
+    begin
+        if SourceKey then
+            SetCurrentKey(
+              "Source ID", "Source Ref. No.", "Source Type", "Source Subtype",
+              "Source Batch Name", "Source Prod. Order Line");
+        SetRange("Source Type", SourceType);
+        if SourceSubtype >= 0 then
+            SetRange("Source Subtype", SourceSubtype);
+        SetRange("Source ID", SourceID);
+        if SourceRefNo >= 0 then
+            SetRange("Source Ref. No.", SourceRefNo);
+
+        //OnAfterSetSourceFilter(Rec, SourceType, SourceSubtype, SourceID, SourceRefNo, SourceKey);
+    end;
+
+    procedure SetSourceFilter(SourceBatchName: Code[10]; SourceProdOrderLine: Integer)
+    begin
+        SetRange("Source Batch Name", SourceBatchName);
+        SetRange("Source Prod. Order Line", SourceProdOrderLine);
+    end;
+
+    procedure FindReservEntry(
+        var ReservationEntry: Record "Reservation Entry"): Boolean
+    begin
+        clear(ReservationEntry);
+
+        if 0 <> "Reservation Entry No" then
+            exit(ReservationEntry.Get("Reservation Entry No", false))
+        else
+            exit(false);
+    end;
+
+    procedure FindReservEntryWithEntryNo(
+        var
+            ReservationEntry: Record "Reservation Entry";
+            EntryNo: Integer): Boolean
+    begin
+        clear(ReservationEntry);
+        ReservationEntry.InitSortingAndFilters(false);
+        ReservationEntry.SetSourceFilter(
+                                "Source Type",
+                                "Source Subtype",
+                                "Source ID",
+                                "Source Ref. No.",
+                                false);
+        ReservationEntry.SetSourceFilter('', 0);
+        ReservationEntry.SetFilter("Lot No.", "Lot No.");
+        ReservationEntry.SetFilter("Entry No.", '=%1', EntryNo);
+
+        exit(ReservationEntry.FindFirst());
+    end;
+
+    procedure FindByTypeAndSystemId(
+        Type: Integer;
+        SystemId: Guid;
+        ForUpdate: Boolean
+    ): Boolean
+    begin
+        Reset();
+        SetRange("Source Type", Type);
+        SetRange("Source SystemId", SystemId);
+
+        exit(FindSet(ForUpdate));
+    end;
+
+    procedure GetItem(): Record Item
+    var
+        Item: Record Item;
+    begin
+        //TestField("No.");
+        Item.Get("Item No.");
+        exit(Item);
+    end;
+
+    trigger OnModify()
+    var
+    begin
+        handleFieldChanges(Rec, xRec);
+    end;
+
+    procedure handleFieldChanges(var Rec: Record "I4C Lengths"; var xRec: Record "I4C Lengths")
+    var
+        LengthUpdateHandler: Codeunit "I4C Length Update Handler";
+        ToleranceType: Enum "I4C Tolerance Type";
+        xLengths: Record "I4C Lengths";
+    begin
+        xLengths.Get(Rec."Entry No.");
+
+        ToleranceType := ToleranceType::Exact;
+
+        if (Rec."Tolerance Type" = ToleranceType)
+        and (xRec."Tolerance Type" <> ToleranceType) then begin
+            Rec."Under Delivery" := 0;
+            Rec."Over Delivery" := 0;
+        end;
+    end;
+
+
+    procedure GetOverDeliveryValue(): Decimal
+    var
+        BaseQty: Decimal;
+        ReturnValue: Decimal;
+    begin
+        BaseQty := abs("Length In order Unit");
+
+        case "Tolerance Type" of
+            "I4C Tolerance Type"::"Min/Max":
+                ReturnValue := BaseQty + "Over Delivery";
+            "I4C Tolerance Type"::Percentage:
+                ReturnValue := BaseQty + (baseQty * "Over Delivery" / 100);
+            else
+                ReturnValue := BaseQty;
+        end;
+
+        exit(ReturnValue);
+    end;
+
+    procedure GetUnderDeliveryValue(): Decimal
+    var
+        BaseQty: Decimal;
+        ReturnValue: Decimal;
+    begin
+        BaseQty := abs("Length In order Unit");
+
+        case "Tolerance Type" of
+            "I4C Tolerance Type"::"Min/Max":
+                ReturnValue := BaseQty - "Under Delivery";
+            "I4C Tolerance Type"::Percentage:
+                ReturnValue := BaseQty - (baseQty * "Under Delivery" / 100);
+            else
+                ReturnValue := BaseQty;
+        end;
+
+        exit(ReturnValue);
+    end;
+
+    procedure GetIssueStatusStyleText() StatusStyleText: Text
+    begin
+
+        case "Status Issue" of
+            "Status Issue"::Reserved:
+                StatusStyleText := 'Favorable';
+            "Status Issue"::Open:
+                StatusStyleText := '';
+        end;
+    end;
+
+    procedure IsCuttingRequired(): Boolean
+    var
+        ReservEntry: Record "Reservation Entry";
+        ItemLedgerEntry: Record "Item Ledger Entry";
+    begin
+        if (("Reservation Entry No" = 0) or not ReservEntry.Get("Reservation Entry No", true)) then
+            exit(false);
+
+        case ReservEntry."Source Type" of
+            Database::"Item Ledger Entry":
+                begin
+                    ItemLedgerEntry.Get(ReservEntry."Source Ref. No.");
+
+                    ItemLedgerEntry.CalcFields("Reserved Quantity");
+
+                    Clear(ReservEntry);
+                    ItemLedgerEntry.SetReservationFilters(ReservEntry);
+                    ReservEntry.SetRange("Reservation Status", ReservEntry."Reservation Status"::Reservation);
+                    exit((ReservEntry.Count > 1) or (ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity" <> 0));
+                end;
+        end;
+
+        exit(false);
+    end;
+
+    procedure GetLocationCode(): Code[10]
+    begin
+        CalcFields("Location Code");
+
+        exit("Location Code");
+    end;
+
+    procedure IsIssue(): Boolean
+    begin
+        exit("Source Type" = Database::"Sales Line");
+    end;
+
+    procedure GetUnderDeliveryValueInBaseUnits(): Decimal
+    begin
+        exit(CalcBaseQty(
+                GetUnderDeliveryValue(),
+                'Under Delivery Value',
+                'Under Delivery Value(Base)'));
+    end;
+
+    procedure GetOverDeliveryValueInBaseUnits(): Decimal
+    begin
+        exit(CalcBaseQty(
+                GetOverDeliveryValue(),
+                'Over Delivery Value',
+                'Over Delivery Value(Base)'));
+    end;
+
+    procedure GetLengthActualInBaseUnits(): Decimal
+    begin
+        exit(CalcBaseQty(
+                "Length Actual",
+                'Length Actual',
+                'Length Actual(Base)'
+        ));
+    end;
+
+    procedure CalcBaseQty(Qty: Decimal; FromFieldName: Text; ToFieldName: Text): Decimal
+    var
+        salesLine: Record "Sales Line";
+        purchaseLine: Record "Purchase Line";
+        prodOrderLine: Record "Prod. Order Line";
+    begin
+        case "Source Type" of
+            Database::"Sales Line":
+                if salesLine.GetBySystemId("Source SystemId") then
+                    exit(salesLine.CalcBaseQty(Qty, FromFieldName, ToFieldName));
+            Database::"Purchase Line":
+                if purchaseLine.GetBySystemId("Source SystemId") then
+                    exit(purchaseLine.CalcBaseQty(Qty, FromFieldName, ToFieldName));
+            Database::"Prod. Order Line":
+                if prodOrderLine.GetBySystemId("Source SystemId") then
+                    exit(prodOrderLine.I4CCalcBaseQty(Qty, FromFieldName, ToFieldName));
+        end;
+
+        Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
+    end;
+
+    var
+        CannotEditTolerance: Label 'Cannot edit Tolerance Type post reservation.';
+        CannotDeleteLengthHavingStatus: Label 'Cannot delete length with status %1';
+        CannotUpdateUnderAndOverDeliveryForMinMax: Label 'The value is greater than Length In Ordered';
+        CannotUpdateUnderAndOverDeliveryForPercent: Label 'The value should not be greater than 100';
+        OrderTypeNotSupportedForLenMgmt: label 'Source Type %1 is not supported for length management';
+}

@@ -1,0 +1,264 @@
+page 50120 "I4C Length Reservation"
+{
+    PageType = List;
+    SourceTable = "I4C Lengths";
+    ApplicationArea = Reservation;
+    Caption = 'Length Reservation';
+    Editable = false;
+
+    layout
+    {
+        area(content)
+        {
+            group(LengthGroup)
+            {
+                Caption = 'Demands';
+
+                repeater(DemandGroup)
+                {
+                    field("Length (Base)"; Rec.GetLengthActualInBaseUnits())
+                    {
+                        ApplicationArea = Reservation;
+                        Caption = 'Length (Base)';
+                        ToolTip = 'Specifies the length in item base unit of measure';
+                        DecimalPlaces = 0 : 5;
+                    }
+
+                    field("Length"; Rec."Length Actual")
+                    {
+                        ApplicationArea = Reservation;
+                        Visible = false;
+                        DecimalPlaces = 0 : 5;
+                    }
+
+                    field("Lot No."; Rec."Lot No.")
+                    {
+                        ApplicationArea = Reservation;
+                    }
+
+                    field("Status Issue"; Rec."Status Issue")
+                    {
+                        Caption = 'Status';
+                        ApplicationArea = Reservation;
+                        StyleExpr = StatusStyle;
+                    }
+
+                    field("Is Cutting Required"; Rec."Is Cutting Required")
+                    {
+                        ApplicationArea = Reservation;
+                    }
+
+                    field("Location Code"; Rec."Location Code")
+                    {
+                        ApplicationArea = Reservation;
+                        Visible = false;
+                    }
+
+                    field("Under Delivery Value"; Rec.GetUnderDeliveryValue)
+                    {
+                        Caption = 'Under Delivery Value';
+                        ApplicationArea = Reservation;
+                        Visible = false;
+                        DecimalPlaces = 0 : 5;
+                    }
+
+                    field("Under Delivery Value(Base)"; Rec.GetUnderDeliveryValueInBaseUnits())
+                    {
+                        Caption = 'Under Delivery Value(Base)';
+                        ToolTip = 'Specifies the under delivery value in item base unit of measure';
+                        ApplicationArea = Reservation;
+                        DecimalPlaces = 0 : 5;
+                    }
+
+                    field("Over Delivery Value"; Rec.GetOverDeliveryValue)
+                    {
+                        Caption = 'Over Delivery Value';
+                        ApplicationArea = Reservation;
+                        Visible = false;
+                        DecimalPlaces = 0 : 5;
+                    }
+
+                    field("Over Delivery Value(Base)"; Rec.GetOverDeliveryValueInBaseUnits())
+                    {
+                        Caption = 'Under Delivery Value(Base)';
+                        ToolTip = 'Specifies the under delivery value in item base unit of measure';
+                        ApplicationArea = Reservation;
+                        DecimalPlaces = 0 : 5;
+                    }
+                }
+            }
+
+            group(LedgerGroup)
+            {
+                Caption = 'Inventory';
+
+                part("Inventory"; "I4C Inventory - Length Reserv")
+                {
+                    // Filter on the sales orders that relate to the customer in the card page.
+                    SubPageLink = "Item No." = FIELD("Item No."), "Location Code" = field("Location Code");
+                    UpdatePropagation = Both;
+                }
+            }
+        }
+    }
+
+    actions
+    {
+        area(Promoted)
+        {
+            actionref(Reserve_prompted; Reserve)
+            {
+
+            }
+
+            actionref(CancelReserve_prompted; CancelReserve)
+            {
+
+            }
+
+            actionref(AutoReserve_Promoted; AutoReserve)
+            {
+
+            }
+
+            actionref(ProcessCutting_Prompted; ProcessCutting)
+            {
+
+            }
+        }
+
+        area(Processing)
+        {
+            action(Reserve)
+            {
+                Caption = 'Reserve';
+                ToolTip = 'Reserve the selected length.';
+                Image = Reserve;
+                ApplicationArea = Reservation;
+                Enabled = not currentRecordReserved;
+                Scope = Repeater;
+
+                trigger OnAction()
+                var
+                    itemLedgerEntry: Record "Item Ledger Entry";
+                    lengthReservation: Codeunit "I4C Length Reservation";
+                    SelectedLengths: Record "I4C Lengths";
+                begin
+                    CurrPage.SetSelectionFilter(SelectedLengths);
+                    CurrPage.Inventory.Page.GetRecord(itemLedgerEntry);
+
+                    if SelectedLengths.FindSet() then begin
+                        repeat
+                            if (SelectedLengths."Status Issue" = SelectedLengths."Status Issue"::Open) then begin
+                                lengthReservation.CreateReservationEntryForSales(itemLedgerEntry, SelectedLengths, true);
+                            end;
+                        until SelectedLengths.Next() = 0;
+                    end;
+
+                    CurrPage.Update(false);
+                end;
+            }
+
+            action(CancelReserve)
+            {
+                Enabled = currentRecordReserved;
+                ApplicationArea = Reservation;
+                Caption = 'Cancel Reservation';
+                Image = Cancel;
+                ToolTip = 'Cancel the reservation for selected length.';
+                Scope = Repeater;
+
+                trigger OnAction()
+                var
+                    lengths: Record "I4C Lengths";
+                begin
+                    CurrPage.SetSelectionFilter(lengths);
+
+                    if lengths.FindSet(true) then
+                        repeat
+
+                            lengthReservation.CancelReservation(lengths);
+
+                        until lengths.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
+
+            action(AutoReserve)
+            {
+                ApplicationArea = Reservation;
+                Caption = 'Auto Reserve';
+                Image = AutoReserve;
+                ToolTip = 'Automatically reserves the selected lengths.';
+
+                trigger OnAction()
+                var
+                    lengths: Record "I4C Lengths";
+                begin
+                    CurrPage.SetSelectionFilter(lengths);
+
+                    if lengths.FindSet(true) then
+                        repeat
+
+                            lengthReservation.AutoReserveUnassignedLengths(lengths);
+
+                        until lengths.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
+
+            action(ProcessCutting)
+            {
+                ApplicationArea = Reservation;
+                Caption = 'Process Cutting(Journal)';
+                Image = AutoReserve;
+                ToolTip = 'Automatically process the cutting for selected lengths by posting Reclassification journal.';
+                Enabled = EnableProcessCutting;
+
+                trigger OnAction()
+                var
+                    lengths: Record "I4C Lengths";
+                    CuttingProcessor: Codeunit "I4C Length Cutting Processor";
+                begin
+                    CurrPage.SetSelectionFilter(lengths);
+
+                    if lengths.FindSet(true) then
+                        CuttingProcessor.ProcessCuttingFromLengths(lengths);
+
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+    }
+
+    trigger OnAfterGetCurrRecord()
+    begin
+        currentRecordReserved := Rec."Lot No." <> '';
+        EnableProcessCutting := Rec."Is Cutting Required";
+
+        if (salesLine."Document No." = '') then
+            salesLine.GetBySystemId(rec."Source SystemId");
+
+        if (not itemFilterAppliedForInventory) then begin
+            CurrPage.Inventory.Page.SetItemFilter(Rec."Item No.");
+            itemFilterAppliedForInventory := true;
+        end;
+
+        CurrPage.Inventory.Page.SetLengthFilter(Rec.GetUnderDeliveryValueInBaseUnits());
+    end;
+
+    trigger OnAfterGetRecord()
+    begin
+        statusStyle := Rec.GetIssueStatusStyleText();
+    end;
+
+    var
+        itemFilterAppliedForInventory: Boolean;
+        salesLine: Record "Sales Line";
+        currentRecordReserved: Boolean;
+        lengthReservation: Codeunit "I4C Length Reservation";
+        StatusStyle: Text;
+        EnableProcessCutting: Boolean;
+}
