@@ -1,0 +1,8 @@
+# AL Packages (symbols)
+I4C/.alpackages/
+
+# Snapshots from debugger
+I4C/.snapshots/
+
+# launch.json 
+I4C/.vscode/launch.json
