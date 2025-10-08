@@ -115,7 +115,10 @@ codeunit 50112 "I4C Length Update Handler"
     var
         ReservEntry: Record "Reservation Entry";
     begin
-        if ReservEntry.Get(Rec."Reservation Entry No", not Rec.IsIssue()) then begin
+        if rec.IsIssue() then
+            exit;
+
+        if ReservEntry.Get(Rec."Reservation Entry No", true) then begin
             ReservEntry.Validate("Quantity (Base)", Rec.GetLengthActualInBaseUnits());
             ReservEntry.Modify();
         end;
