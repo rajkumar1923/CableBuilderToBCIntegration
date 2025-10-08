@@ -61,13 +61,13 @@ table 50113 "I4C Len Cutting Output Len"
             end;
         }
 
-        field(11; "Under Delivery"; Integer)
+        field(11; "Under Delivery"; Decimal)
         {
             Caption = 'Under Delivery';
             Editable = false;
         }
 
-        field(12; "Over Delivery"; Integer)
+        field(12; "Over Delivery"; Decimal)
         {
             Caption = 'Over Delivery';
             Editable = false;
