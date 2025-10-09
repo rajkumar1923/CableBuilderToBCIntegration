@@ -1,5 +1,5 @@
 {
-  "id": "16863cf3-0db3-4b08-afbd-c34d53e2dd74",
+  "id": "68f3919e-5989-427a-a76a-9fa8184d3208",
   "name": "CableERP",
   "publisher": "Default Publisher",
   "version": "1.0.0.0",
@@ -27,6 +27,6 @@
   },
   "runtime": "15.0",
   "features": [
-    "NoImplicitWith"
+    "NoImplicitWith", "TranslationFile"
   ]
 }
