@@ -1,5 +1,40 @@
 codeunit 50114 "I4C Length Reservation"
 {
+    procedure CreateReservationForProdLineComponent(
+        var ItemLedgerEntry: Record "Item Ledger Entry";
+        var ProdOrderComponent: Record "Prod. Order Component")
+    var
+        TrackingSpecification: Record "Tracking Specification";
+        ReservMgt: Codeunit "Reservation Management";
+        ReservEntry: Record "Reservation Entry";
+        QtyNeededInBase: Decimal;
+        QtyAvailable: Decimal;
+        QtyToReserve: Decimal;
+    begin
+        ProdOrderComponent.CalcFields("Reserved Qty. (Base)");
+        QtyNeededInBase := Abs(ProdOrderComponent."Remaining Qty. (Base)") - Abs(ProdOrderComponent."Reserved Qty. (Base)");
+        QtyAvailable := ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity";
+
+        if QtyNeededInBase > QtyAvailable then
+            QtyToReserve := QtyAvailable
+        else
+            QtyToReserve := QtyNeededInBase;
+
+        if QtyToReserve = 0 then
+            exit;
+
+        ProdOrderComponent.SetReservationEntry(ReservEntry);
+
+        ReservMgt.SetReservSource(ProdOrderComponent, Enum::"Transfer Direction".FromInteger(ReservEntry."Source Subtype"));
+        ReservMgt.SetTrackingFromReservEntry(ReservEntry);
+
+        TrackingSpecification.InitTrackingSpecification(
+            DATABASE::"Item Ledger Entry", 0, '', '', 0, ItemLedgerEntry."Entry No.",
+            ItemLedgerEntry."Variant Code", ItemLedgerEntry."Location Code", ItemLedgerEntry."Qty. per Unit of Measure");
+        TrackingSpecification.CopyTrackingFromItemLedgEntry(ItemLedgerEntry);
+        ReservMgt.CreateReservation(
+          ReservEntry.Description, 0D, 0, QtyToReserve, TrackingSpecification);
+    end;
 
     procedure CreateReservationEntryForSales(
     var ItemLedgerEntry: Record "Item Ledger Entry";
@@ -64,8 +99,6 @@ codeunit 50114 "I4C Length Reservation"
     begin
         TempReservationEntry."Lot No." := ItemLedgerEntry."Lot No.";
         TempReservationEntry."Serial No." := ItemLedgerEntry."Serial No.";
-        TempReservationEntry."Location Code" := ItemLedgerEntry."Location Code";
-
         exit(TempReservationEntry);
     end;
 
@@ -114,7 +147,7 @@ codeunit 50114 "I4C Length Reservation"
             CreateReservEntry.CreateEntry(
                 Length."Item No.",
                 SalesLine."Variant Code",
-                SalesLine."Location Code",
+                Length."Location Code",
                 SalesLine.Description,
                 0D,
                 SalesLine."Shipment Date",
@@ -124,7 +157,7 @@ codeunit 50114 "I4C Length Reservation"
             CreateReservEntry.CreateEntry(
                 Length."Item No.",
                 SalesLine."Variant Code",
-                SalesLine."Location Code",
+                Length."Location Code",
                 SalesLine.Description,
                 0D,
                 SalesLine."Shipment Date",

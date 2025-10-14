@@ -12,4 +12,9 @@ enum 50101 "I4C Length Status Issue"
     {
         Caption = 'Reserved';
     }
+
+    value(2; Shipped)
+    {
+        Caption = 'Shipped';
+    }
 }

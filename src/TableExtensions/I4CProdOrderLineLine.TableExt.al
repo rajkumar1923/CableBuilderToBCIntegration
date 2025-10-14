@@ -57,6 +57,25 @@ tableextension 50103 "I4C Prod. Order Line Ext" extends "Prod. Order Line"
         Result := UOMMgt.CalcBaseQty("Item No.", "Variant Code", "Unit of Measure Code", Qty, "Qty. per Unit of Measure", "Qty. Rounding Precision (Base)", FieldCaption("Qty. Rounding Precision"), FromFieldName, ToFieldName);
     end;
 
+    procedure I4CGetTotalNeededQtyForSelectedLengths(ProdOrderComp: Record "Prod. Order Component"): Decimal
+    var
+        Lengths: Record "I4C Lengths";
+        QtyNeeded: Decimal;
+    begin
+        Lengths.SetRange("Source Type", Database::"Prod. Order Line");
+        Lengths.SetRange("Source SystemId", Rec.SystemId);
+        Lengths.SetRange("Status Receipt", Lengths."Status Receipt"::Open);
+        Lengths.SetRange(Post, true);
+
+        if Lengths.FindSet() then begin
+            repeat
+                QtyNeeded += Lengths.GetQtyNeeded(ProdOrderComp);
+            until Lengths.Next() = 0;
+        end;
+
+        exit(QtyNeeded);
+    end;
+
     var
         Item: Record Item;
         UOMMgt: Codeunit "Unit of Measure Management";

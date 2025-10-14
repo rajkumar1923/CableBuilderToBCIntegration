@@ -89,6 +89,23 @@ pageextension 50107 "I4C ReleasedProdOrderLines Ext" extends "Released Prod. Ord
             // }
 
         }
+
+        addafter(Components)
+        {
+            action(I4CProductionAllocation)
+            {
+                Caption = 'Load Plan';
+                ToolTip = 'Opens the reservation page to allocate inventory to production order components.';
+                ApplicationArea = All;
+                Image = ItemTracking;
+                Enabled = true;
+
+                trigger OnAction()
+                begin
+                    Page.Run(Page::"I4C Prod Component Allocation", Rec);
+                end;
+            }
+        }
     }
 
     trigger OnModifyRecord(): Boolean

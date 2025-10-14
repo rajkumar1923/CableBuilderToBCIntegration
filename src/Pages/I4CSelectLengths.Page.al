@@ -1,0 +1,110 @@
+page 50140 "I4C Select Lengths"
+{
+    PageType = List;
+    SourceTable = "I4C Lengths";
+    ApplicationArea = All;
+    Caption = 'Select Lengths For Posting';
+    InsertAllowed = false;
+    DeleteAllowed = false;
+    SourceTableTemporary = true;
+
+    layout
+    {
+        area(Content)
+        {
+            repeater(Group)
+            {
+                field("Select"; Rec.Post)
+                {
+                    Caption = 'Select';
+                    ApplicationArea = All;
+                    Editable = true;
+                    ToolTip = 'Select this length to include in Qty. to Ship';
+
+                    trigger OnDrillDown()
+                    begin
+
+                    end;
+                }
+
+                field("Lot No."; Rec."Lot No.")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
+
+                field("Length"; Rec."Length Actual")
+                {
+                    ApplicationArea = All;
+                    Editable = false;
+                }
+                field("Status Issue"; Rec."Status Issue")
+                {
+                    ApplicationArea = All;
+                    Visible = IsIssue;
+                    Editable = false;
+                }
+
+                field("Status Receipt"; Rec."Status Receipt")
+                {
+                    ApplicationArea = All;
+                    Visible = not IsIssue;
+                    Editable = false;
+                }
+            }
+        }
+    }
+    actions
+    {
+        area(processing)
+        {
+            action(SelectAll)
+            {
+                Caption = 'Select All';
+                Image = Confirm;
+                ApplicationArea = All;
+                Promoted = true;
+                PromotedCategory = Process;
+
+                trigger OnAction()
+                begin
+                    if Rec.FindSet() then
+                        repeat
+                            Rec.Post := true;
+                            Rec.Modify(false);
+                        until Rec.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
+
+            action(UnselectAll)
+            {
+                Caption = 'Unselect All';
+                Image = Cancel;
+                ApplicationArea = All;
+                Promoted = true;
+                PromotedCategory = Process;
+
+                trigger OnAction()
+                begin
+                    if Rec.FindSet() then
+                        repeat
+                            Rec.Post := false;
+                            Rec.Modify(false);
+                        until Rec.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+    }
+
+    trigger OnAfterGetRecord()
+    begin
+        IsIssue := Rec.IsIssue();
+    end;
+
+    var
+        IsIssue: Boolean;
+}

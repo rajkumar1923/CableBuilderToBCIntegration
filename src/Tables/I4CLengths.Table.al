@@ -145,13 +145,13 @@ table 50111 "I4C Lengths"
         }
         field(20; "Status Issue"; Enum "I4C Length Status Issue")
         {
-            Caption = 'Length Status';
+            Caption = 'Length Status Issue';
             DataClassification = CustomerContent;
         }
 
         field(21; "Status Receipt"; Enum "I4C Length Status Receipt")
         {
-            Caption = 'Length Status';
+            Caption = 'Length Status Receipt';
             DataClassification = CustomerContent;
         }
 
@@ -186,7 +186,7 @@ table 50111 "I4C Lengths"
         if ("Status Issue" <> "Status Issue"::Open) then
             Error(CannotDeleteLengthHavingStatus, "Status Issue");
 
-        if ("Status Receipt" <> "Status Receipt"::Blank) then
+        if ("Status Receipt" <> "Status Receipt"::Open) then
             Error(CannotDeleteLengthHavingStatus, "Status Receipt");
     end;
 
@@ -229,6 +229,21 @@ table 50111 "I4C Lengths"
 
         lengths.CalcSums("Length In order Unit"); // This calculates the total sum of the "Length" field
         exit(lengths."Length In order Unit");     // Returns the sum
+    end;
+
+    procedure GetTotalOpenQtyForPostingFromTypeAndSystemId(
+        SourceType: Integer;
+        SourceSystemId: Guid): Decimal
+    var
+        Lengths: Record "I4C Lengths";
+    begin
+        Lengths.SetRange("Source Type", SourceType);
+        Lengths.SetRange("Source SystemId", SourceSystemId);
+        Lengths.SetRange(Post, true);
+        Lengths.SetRange("Status Receipt", "I4C Length Status Receipt"::Open);
+
+        Lengths.CalcSums("Length Actual"); // This calculates the total sum of the "Length" field
+        exit(Lengths."Length Actual");     // Returns the sum
     end;
 
     procedure SetSourceFilter(SourceType: Integer; SourceSubtype: Integer; SourceID: Code[20]; SourceRefNo: Integer; SourceKey: Boolean)
@@ -460,6 +475,22 @@ table 50111 "I4C Lengths"
         end;
 
         Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
+    end;
+
+    procedure GetQtyNeededInBaseUnits(ProdOrderComponent: Record "Prod. Order Component"): Decimal
+    begin
+        if not ProdOrderComponent.IsEmpty() then
+            exit(ProdOrderComponent.I4CGetNeededQtyBase(GetLengthActualInBaseUnits()));
+
+        exit(0);
+    end;
+
+    procedure GetQtyNeeded(ProdOrderComponent: Record "Prod. Order Component"): Decimal
+    begin
+        if not ProdOrderComponent.IsEmpty() then
+            exit(ProdOrderComponent.I4CGetNeededQty(GetLengthActualInBaseUnits()));
+
+        exit(0);
     end;
 
     var
