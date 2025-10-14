@@ -8,30 +8,81 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
             {
                 ApplicationArea = All;
                 BlankZero = true;
-                Editable = isLengthItem;
+                Editable = IsLengthItem;
             }
 
             field("I4C Length"; Rec."I4C Length")
             {
                 ApplicationArea = All;
                 BlankZero = true;
-                Editable = isLengthItem;
+                Editable = IsLengthItem;
             }
         }
 
         modify(Quantity)
         {
-            Editable = not isLengthItem;
+            Editable = not IsLengthItem;
         }
 
         modify("Qty. to Ship")
         {
-            Editable = not isLengthItem;
+            Editable = not IsLengthItem;
+
+            trigger OnAssistEdit()
+            var
+                IsHandled: Boolean;
+                TempLengths: Record "I4C Lengths" temporary;
+                Lengths: Record "I4C Lengths";
+                TotalToShip: Decimal;
+                ActionResult: Action;
+            begin
+                IsHandled := false;
+
+                // Allow other extensions to override this AssistEdit
+                OnBeforeQtyToShipAssistEdit(Rec, xRec, IsHandled);
+                if IsHandled then
+                    exit;
+
+                if IsLengthItem then begin
+                    Lengths.SetRange("Source Type", Database::"Sales Line");
+                    Lengths.SetRange("Source SystemId", Rec.SystemId);
+
+                    Lengths.SetFilter("Status Issue", '<>%1', "I4C Length Status Issue"::Shipped);
+
+                    TempLengths.DeleteAll();
+                    if Lengths.FindSet() then
+                        repeat
+                            TempLengths.Init();
+                            TempLengths.TransferFields(Lengths);
+                            TempLengths.Insert();
+                        until Lengths.Next() = 0;
+
+                    ActionResult := Page.RunModal(Page::"I4C Select Lengths", TempLengths);
+
+                    //ActionResult := SelectPage.RunModal();
+                    if ActionResult = Action::LookupOK then begin
+                        TotalToShip := 0;
+                        if TempLengths.FindSet() then
+                            repeat
+                                if Lengths.Get(TempLengths."Entry No.") then begin
+                                    Lengths."Post" := TempLengths."Post";
+                                    Lengths.Modify(false);
+                                    if Lengths.Post then
+                                        TotalToShip += Lengths."Length Actual";
+                                end
+                            until TempLengths.Next() = 0;
+                        Rec.Validate("Qty. to Ship", TotalToShip);
+                        CurrPage.Update();
+                    end;
+
+                    OnAfterQtyToShipAssistEdit(Rec, xRec);
+                end;
+            end;
         }
 
         modify("Qty. to Invoice")
         {
-            Editable = not isLengthItem;
+            Editable = not IsLengthItem;
         }
     }
     actions
@@ -44,7 +95,7 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
                 ToolTip = 'Opens the form to view or manage length details of selected line.';
                 ApplicationArea = All;
                 Image = View;
-                Enabled = isLengthItem;
+                Enabled = IsLengthItem;
 
                 trigger OnAction()
                 var
@@ -65,7 +116,7 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
                 ToolTip = 'Reserves quantity for a selected length item.';
                 ApplicationArea = All;
                 Image = ReservationLedger;
-                Enabled = isLengthItem;
+                Enabled = IsLengthItem;
 
                 trigger OnAction()
                 var
@@ -76,6 +127,7 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
                 begin
                     Lengths.SetRange("Source Type", Database::"Sales Line");
                     Lengths.SetRange("Source SystemId", Rec.SystemId);
+                    Lengths.SetFilter("Status Issue", '<>%1', "I4C Length Status Issue"::Shipped);
                     Lengths.FindSet(true);
 
                     PAGE.Run(PAGE::"I4C Length Reservation", Lengths);
@@ -88,7 +140,7 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
                 ToolTip = 'Process the cutting for selected lengths by posting Reclassification journal.';
                 Image = LotInfo;
                 ApplicationArea = All;
-                Enabled = isLengthItem;
+                Enabled = IsLengthItem;
                 trigger OnAction()
                 var
                     Workbench: Page "I4C Len Cutting";
@@ -101,13 +153,24 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
         }
     }
 
+
+    [IntegrationEvent(false, false)]
+    local procedure OnBeforeQtyToShipAssistEdit(var SalesLine: Record "Sales Line"; xSalesLine: Record "Sales Line"; var IsHandled: Boolean)
+    begin
+    end;
+
+    [IntegrationEvent(false, false)]
+    local procedure OnAfterQtyToShipAssistEdit(var SalesLine: Record "Sales Line"; xSalesLine: Record "Sales Line")
+    begin
+    end;
+
     trigger OnModifyRecord(): Boolean
     var
         item: Record Item;
     begin
         if (Rec."No." <> xrec."No.") then begin
             item.Get(Rec."No.");
-            isLengthItem := item."I4C Is Length Item";
+            IsLengthItem := item."I4C Is Length Item";
         end;
 
     end;
@@ -119,13 +182,13 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
         if Rec."No." <> '' then begin
             item.Get(Rec."No.");
 
-            isLengthItem := item."I4C Is Length Item";
+            IsLengthItem := item."I4C Is Length Item";
         end
         else begin
-            isLengthItem := false;
+            IsLengthItem := false;
         end;
     end;
 
     var
-        isLengthItem: Boolean;
+        IsLengthItem: Boolean;
 }

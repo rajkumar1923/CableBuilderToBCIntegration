@@ -115,7 +115,7 @@ codeunit 50112 "I4C Length Update Handler"
     var
         ReservEntry: Record "Reservation Entry";
     begin
-        if rec.IsIssue() then
+        if Rec.IsIssue() then
             exit;
 
         if ReservEntry.Get(Rec."Reservation Entry No", true) then begin
@@ -127,6 +127,9 @@ codeunit 50112 "I4C Length Update Handler"
     [EventSubscriber(ObjectType::Table, Database::"I4C Lengths", 'OnAfterDeleteEvent', '', true, true)]
     local procedure OnAfterDelete(var Rec: Record "I4C Lengths"; RunTrigger: Boolean)
     begin
+        if Rec.IsTemporary() or not RunTrigger then
+            exit;
+
         DeleteReservEntry(Rec);
 
         updateQuantityForParent(Rec);
@@ -135,6 +138,9 @@ codeunit 50112 "I4C Length Update Handler"
     [EventSubscriber(ObjectType::Table, Database::"I4C Lengths", 'OnAfterModifyEvent', '', true, true)]
     local procedure OnAfterModify(var Rec: Record "I4C Lengths"; var xRec: Record "I4C Lengths"; RunTrigger: Boolean)
     begin
+        if Rec.IsTemporary() or not RunTrigger then
+            exit;
+
         ModifyReservEntry(Rec);
 
         updateQuantityForParent(Rec);
