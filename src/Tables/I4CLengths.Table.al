@@ -324,6 +324,9 @@ table 50111 "I4C Lengths"
     trigger OnModify()
     var
     begin
+        if Rec.IsTemporary() then
+            exit;
+            
         handleFieldChanges(Rec, xRec);
     end;
 

@@ -19,7 +19,6 @@ page 50140 "I4C Select Lengths"
                     Caption = 'Select';
                     ApplicationArea = All;
                     Editable = true;
-                    ToolTip = 'Select this length to include in Qty. to Ship';
 
                     trigger OnDrillDown()
                     begin
@@ -49,6 +48,13 @@ page 50140 "I4C Select Lengths"
                 {
                     ApplicationArea = All;
                     Visible = not IsIssue;
+                    Editable = false;
+                }
+
+                field("Is Cutting Required"; Rec."Is Cutting Required")
+                {
+                    ApplicationArea = All;
+                    Visible = IsIssue;
                     Editable = false;
                 }
             }

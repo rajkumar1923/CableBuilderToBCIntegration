@@ -109,20 +109,20 @@ codeunit 50111 "I4C Length Creator"
     /// Core logic to insert or update a Lengths record.
     /// </summary>
     local procedure InsertLength(
-        systemId: Guid;
-        sourceType: Integer;
-        sourceSubTye: Option;
-        documentNo: Code[20];
-        sourceRefNo: Integer;
-        itemNo: Code[20];
-        numOfLength: Integer;
-        length: Decimal;
+        SystemId: Guid;
+        SourceType: Integer;
+        SourceSubTye: Option;
+        DocumentNo: Code[20];
+        SourceRefNo: Integer;
+        ItemNo: Code[20];
+        NumOfLength: Integer;
+        Length: Decimal;
         ShouldAssignLotNo: Boolean;
         SourceBatchName: Code[10];
         SourceProdOrderLine: Integer)
     var
-        lengths: Record "I4C Lengths";
-        lotIdGenerator: Codeunit "I4C Lot No Creator For Lengths";
+        Lengths: Record "I4C Lengths";
+        LotIdGenerator: Codeunit "I4C Lot No Creator For Lengths";
         Item: Record Item;
         NoSeries: Codeunit "No. Series";
     begin
@@ -131,35 +131,36 @@ codeunit 50111 "I4C Length Creator"
 
         while (NumOfLength > 0) do begin
 
-            lengths.Init();
+            Lengths.Init();
 
-            lengths."Entry No." := 0;
-            lengths."Source Type" := sourceType;
-            lengths."Source SystemId" := systemId;
-            lengths."Source Subtype" := sourceSubTye;
-            lengths."Source ID" := documentNo;
-            lengths."Source Ref. No." := sourceRefNo;
-            lengths."Length In order Unit" := length;
-            lengths.Validate("Length Actual", length);
-            lengths."Item No." := itemNo;
-            lengths."Tolerance Type" := "I4C Tolerance Type"::Exact;
-            lengths."Under Delivery" := 0;
-            lengths."Over Delivery" := 0;
-            lengths."Status Issue" := lengths."Status Issue"::Open;
-            lengths."Source Prod. Order Line" := SourceProdOrderLine;
-            lengths."Source Batch Name" := SourceBatchName;
+            Lengths."Entry No." := 0;
+            Lengths."Source Type" := SourceType;
+            Lengths."Source SystemId" := SystemId;
+            Lengths."Source Subtype" := SourceSubTye; 
+            Lengths."Source ID" := DocumentNo;
+            Lengths."Source Ref. No." := SourceRefNo;
+            Lengths."Length In order Unit" := Length;
+            Lengths.Validate("Length Actual", Length);
+            Lengths."Item No." := ItemNo;
+            Lengths."Tolerance Type" := "I4C Tolerance Type"::Exact;
+            Lengths."Under Delivery" := 0;
+            Lengths."Over Delivery" := 0;
+            Lengths."Status Issue" := Lengths."Status Issue"::Open;
+            Lengths."Source Prod. Order Line" := SourceProdOrderLine;
+            Lengths."Source Batch Name" := SourceBatchName;
+            Lengths."Post" := true;
 
             if (ShouldAssignLotNo) then begin
-                Item.Get(itemNo);
+                Item.Get(ItemNo);
 
-                lengths."Lot No." := NoSeries.GetNextNo(Item."Lot Nos.");
-                lengths."Reservation Entry No" := lotIdGenerator.CreateTrackingLinesForLength(lengths);
+                Lengths."Lot No." := NoSeries.GetNextNo(Item."Lot Nos.");
+                LotIdGenerator.CreateTrackingLinesForLength(Lengths);
             end;
 
 
-            lengths.Insert(true);
+            Lengths.Insert(true);
 
-            numOfLength := numOfLength - 1;
+            NumOfLength := NumOfLength - 1;
         end;
 
     end;

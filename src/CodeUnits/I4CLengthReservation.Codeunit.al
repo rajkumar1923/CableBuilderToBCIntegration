@@ -99,6 +99,8 @@ codeunit 50114 "I4C Length Reservation"
     begin
         TempReservationEntry."Lot No." := ItemLedgerEntry."Lot No.";
         TempReservationEntry."Serial No." := ItemLedgerEntry."Serial No.";
+        TempReservationEntry."Location Code" := ItemLedgerEntry."Location Code";
+
         exit(TempReservationEntry);
     end;
 
@@ -147,7 +149,7 @@ codeunit 50114 "I4C Length Reservation"
             CreateReservEntry.CreateEntry(
                 Length."Item No.",
                 SalesLine."Variant Code",
-                Length."Location Code",
+                SalesLine."Location Code",
                 SalesLine.Description,
                 0D,
                 SalesLine."Shipment Date",
@@ -157,14 +159,14 @@ codeunit 50114 "I4C Length Reservation"
             CreateReservEntry.CreateEntry(
                 Length."Item No.",
                 SalesLine."Variant Code",
-                Length."Location Code",
+                SalesLine."Location Code",
                 SalesLine.Description,
                 0D,
                 SalesLine."Shipment Date",
                 0,
                 Enum::"Reservation Status"::Surplus);
         end;
-
+ 
         CreateReservEntry.GetLastEntry(TempReservationEntry);
     end;
 
@@ -179,7 +181,7 @@ codeunit 50114 "I4C Length Reservation"
         Length."Reservation Entry No" := TempReservationEntry."Entry No.";
         Length."Status Issue" := "I4C Length Status Issue"::Reserved;
         Length."Is Cutting Required" := Length.IsCuttingRequired();
-        Length.Modify(true);
+        Length.Modify(false);
     end;
 
     procedure CancelReservation(var Length: Record "I4C Lengths")
