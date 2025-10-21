@@ -838,11 +838,6 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Select Lengths - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 1055749427 - Control 3117446396 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Select this length to include in Qty. to Ship</source>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Select Lengths - Control Select - Property ToolTip</note>
-        </trans-unit>
         <trans-unit id="Page 1055749427 - Control 3117446396 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Select</source>
           <note from="Developer" annotates="general" priority="2"></note>

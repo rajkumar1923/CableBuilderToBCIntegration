@@ -31,51 +31,18 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
             trigger OnAssistEdit()
             var
                 IsHandled: Boolean;
-                TempLengths: Record "I4C Lengths" temporary;
-                Lengths: Record "I4C Lengths";
-                TotalToShip: Decimal;
-                ActionResult: Action;
+                RecRef: RecordRef;
+                LengthHandler: Codeunit "I4C Length Posting Handler";
             begin
                 IsHandled := false;
 
-                // Allow other extensions to override this AssistEdit
-                OnBeforeQtyToShipAssistEdit(Rec, xRec, IsHandled);
                 if IsHandled then
                     exit;
 
                 if IsLengthItem then begin
-                    Lengths.SetRange("Source Type", Database::"Sales Line");
-                    Lengths.SetRange("Source SystemId", Rec.SystemId);
-
-                    Lengths.SetFilter("Status Issue", '<>%1', "I4C Length Status Issue"::Shipped);
-
-                    TempLengths.DeleteAll();
-                    if Lengths.FindSet() then
-                        repeat
-                            TempLengths.Init();
-                            TempLengths.TransferFields(Lengths);
-                            TempLengths.Insert();
-                        until Lengths.Next() = 0;
-
-                    ActionResult := Page.RunModal(Page::"I4C Select Lengths", TempLengths);
-
-                    //ActionResult := SelectPage.RunModal();
-                    if ActionResult = Action::LookupOK then begin
-                        TotalToShip := 0;
-                        if TempLengths.FindSet() then
-                            repeat
-                                if Lengths.Get(TempLengths."Entry No.") then begin
-                                    Lengths."Post" := TempLengths."Post";
-                                    Lengths.Modify(false);
-                                    if Lengths.Post then
-                                        TotalToShip += Lengths."Length Actual";
-                                end
-                            until TempLengths.Next() = 0;
-                        Rec.Validate("Qty. to Ship", TotalToShip);
-                        CurrPage.Update();
-                    end;
-
-                    OnAfterQtyToShipAssistEdit(Rec, xRec);
+                    RecRef.GetTable(Rec);
+                    LengthHandler.ProcessPosting(RecRef);
+                    CurrPage.Update();
                 end;
             end;
         }
@@ -128,6 +95,7 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
                     Lengths.SetRange("Source Type", Database::"Sales Line");
                     Lengths.SetRange("Source SystemId", Rec.SystemId);
                     Lengths.SetFilter("Status Issue", '<>%1', "I4C Length Status Issue"::Shipped);
+
                     Lengths.FindSet(true);
 
                     PAGE.Run(PAGE::"I4C Length Reservation", Lengths);
@@ -152,17 +120,6 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
 
         }
     }
-
-
-    [IntegrationEvent(false, false)]
-    local procedure OnBeforeQtyToShipAssistEdit(var SalesLine: Record "Sales Line"; xSalesLine: Record "Sales Line"; var IsHandled: Boolean)
-    begin
-    end;
-
-    [IntegrationEvent(false, false)]
-    local procedure OnAfterQtyToShipAssistEdit(var SalesLine: Record "Sales Line"; xSalesLine: Record "Sales Line")
-    begin
-    end;
 
     trigger OnModifyRecord(): Boolean
     var
