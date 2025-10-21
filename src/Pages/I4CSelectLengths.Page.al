@@ -103,6 +103,47 @@ page 50140 "I4C Select Lengths"
                     CurrPage.Update(false);
                 end;
             }
+
+            action(EditLengths)
+            {
+                Caption = 'Edit Lengths';
+                ToolTip = 'Edit the fields of existing length records.';
+                Image = EditLines;
+                Promoted = true;
+                PromotedCategory = Process;
+                Visible = not IsIssue;
+
+                trigger OnAction()
+                var
+                    ShouldUpdateLength: Boolean;
+                    NewLength: Decimal;
+                    ShouldUpdateTolerance: Boolean;
+                    NewToleranceType: Enum "I4C Tolerance Type";
+                    NewUnderDelivery: Integer;
+                    NewOverDelivery: Integer;
+                    SelectedLengths: Record "I4C Lengths";
+                    EditPage: Page "I4C Edit Lengths";
+
+                begin
+
+                    if (editPage.RunModal() = Action::OK) then begin
+
+                        EditPage.GetValues(
+                                        ShouldUpdateLength,
+                                        NewLength,
+                                        ShouldUpdateTolerance,
+                                        NewToleranceType,
+                                        NewUnderDelivery,
+                                        NewOverDelivery);
+
+                        CurrPage.SetSelectionFilter(SelectedLengths);
+                        rec.validate("Length Actual", NewLength);
+                        rec.Validate("Length In order Unit", NewLength);
+
+                        CurrPage.Update(true);
+                    end;
+                end;
+            }
         }
     }
 

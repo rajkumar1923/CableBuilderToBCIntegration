@@ -85,6 +85,7 @@ page 50131 "I4C Prod Component Allocation"
     }
 
 
+
     local procedure RefreshChildren()
     begin
         CurrPage.Lengths.Page.Update(false);
