@@ -40,7 +40,13 @@ codeunit 50101 I4CProductionJournalMgt
                         repeat
                             if Lengths.Get(TempLengths."Entry No.") then begin
                                 Lengths."Post" := TempLengths."Post";
-                                Lengths.Modify(false);
+                                if Lengths.Post
+                                and (Lengths."Status Receipt" = Lengths."Status Receipt"::Open)
+                                and (Lengths."Length Actual" <> TempLengths."Length Actual") then begin
+                                    Lengths."Length Actual" := TempLengths."Length Actual";
+                                    Lengths."Length In order Unit" := TempLengths."Length In order Unit";
+                                end;
+                                Lengths.Modify(true);
                             end
                         until TempLengths.Next() = 0;
                 end
@@ -91,6 +97,8 @@ codeunit 50101 I4CProductionJournalMgt
         ConsumptionQtyBase: Decimal;
         ProdOrderLine: Record "Prod. Order Line";
         Allocation: Record "I4C Prod Components Allocation";
+        Lengths: Record "I4C Lengths";
+        AllocatedQty: Decimal;
     begin
 
         prodOrderLine.Get(prodOrderLine.Status::Released, ItemJournalLine."Order No.", ItemJournalLine."Order Line No.");
@@ -108,38 +116,51 @@ codeunit 50101 I4CProductionJournalMgt
             if Item."Item Tracking Code" = '' then
                 exit;
 
-            ReservEntry.SetPointer(ProdOrderComponent.RowID1());
-            ReservEntry.SetPointerFilter();
+            Allocation.SetRange("Prod. Order No.", ItemJournalLine."Order No.");
+            Allocation.SetRange("Prod. Order Line No.", ItemJournalLine."Order Line No.");
+            Allocation.SetRange("Prod. Order Component No.", ItemJournalLine."Prod. Order Comp. Line No.");
 
-            if ReservEntry.FindSet() then begin
+            if Allocation.FindSet() then begin
+
                 repeat
-                    ConsumptionQtyBase := Allocation.GetPostingQtyForReservationEntry(ReservEntry, ProdOrderComponent);
-                    if (ConsumptionQtyBase > 0) then begin
-                        TempReservEntry := ReservEntry;
+                    Lengths.Get(Allocation."Length Entry No.");
 
-                        if (ReservEntry."Reservation Status" = ReservEntry."Reservation Status"::Reservation)
-                            and (ReservEntryReceipt.Get(ReservEntry."Entry No.", not ReservEntry.Positive)) then begin
-                            TempReservEntry."Lot No." := ReservEntryReceipt."Lot No.";
-                            TempReservEntry."Quantity (Base)" := -ConsumptionQtyBase;
-                            TempReservEntry."Qty. to Handle (Base)" := -ConsumptionQtyBase;
-                            TempReservEntry."Qty. to Invoice (Base)" := -ConsumptionQtyBase;
-                        end;
+                    if (Lengths.Post)
+                    and (Lengths."Status Receipt" = Lengths."Status Receipt"::Open) then
+                        AllocatedQty += Lengths.GetQtyNeededInBaseUnits(ProdOrderComponent);
+                until Allocation.Next() = 0;
 
-                        TempReservEntry."Reservation Status" := TempReservEntry."Reservation Status"::Prospect;
-                        TempReservEntry.SetPointer(ItemJournalLine.RowID1());
+                if AllocatedQty > 0 then begin
+                    TempReservEntry.Init();
 
-                        TempReservEntry.Insert();
-                    end;
-                until ReservEntry.Next() = 0;
+                    TempReservEntry."Item No." := ProdOrderComponent."Item No.";
+                    TempReservEntry."Source Type" := Database::"Prod. Order Component";
+                    TempReservEntry."Source ID" := Allocation."Prod. Order No.";
+                    TempReservEntry."Source Prod. Order Line" := Allocation."Prod. Order Line No.";
+                    TempReservEntry."Source Ref. No." := Allocation."Prod. Order Component No.";
+                    TempReservEntry."Location Code" := Allocation."Location Code";
 
-                if TempReservEntry.FindSet() then begin
-                    ReservEntry1.Reset();
-                    repeat
-                        ReservEntry1 := TempReservEntry;
-                        ReservEntry1."Entry No." := 0;
-                        ReservEntry1.Insert();
-                    until TempReservEntry.Next() = 0;
+                    TempReservEntry."Lot No." := Allocation."Supply Lot No.";
+                    TempReservEntry."Quantity (Base)" := -AllocatedQty;
+                    TempReservEntry."Qty. to Handle (Base)" := -AllocatedQty;
+                    TempReservEntry."Qty. to Invoice (Base)" := -AllocatedQty;
+
+                    TempReservEntry."Reservation Status" := TempReservEntry."Reservation Status"::Prospect;
+                    TempReservEntry.SetPointer(ItemJournalLine.RowID1());
+
+                    TempReservEntry.Insert();
                 end;
+
+            end;
+
+
+            if TempReservEntry.FindSet() then begin
+                ReservEntry1.Reset();
+                repeat
+                    ReservEntry1 := TempReservEntry;
+                    ReservEntry1."Entry No." := 0;
+                    ReservEntry1.Insert();
+                until TempReservEntry.Next() = 0;
             end;
         end;
     end;

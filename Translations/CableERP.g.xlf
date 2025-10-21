@@ -234,12 +234,12 @@
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - Field Source Type - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 3078306611 - Field 2897702903 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Length Status Issue</source>
+          <source>Length Status</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - Field Status Issue - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 3078306611 - Field 2549648772 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Length Status Receipt</source>
+          <source>Length Status</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - Field Status Receipt - Property Caption</note>
         </trans-unit>
@@ -842,6 +842,16 @@
           <source>Select</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Select Lengths - Control Select - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 1055749427 - Action 2315261317 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Edit the fields of existing length records.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Select Lengths - Action EditLengths - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 1055749427 - Action 2315261317 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Edit Lengths</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Select Lengths - Action EditLengths - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1055749427 - Action 2223207931 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Select All</source>

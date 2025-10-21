@@ -145,13 +145,13 @@ table 50111 "I4C Lengths"
         }
         field(20; "Status Issue"; Enum "I4C Length Status Issue")
         {
-            Caption = 'Length Status Issue';
+            Caption = 'Length Status';
             DataClassification = CustomerContent;
         }
 
         field(21; "Status Receipt"; Enum "I4C Length Status Receipt")
         {
-            Caption = 'Length Status Receipt';
+            Caption = 'Length Status';
             DataClassification = CustomerContent;
         }
 
