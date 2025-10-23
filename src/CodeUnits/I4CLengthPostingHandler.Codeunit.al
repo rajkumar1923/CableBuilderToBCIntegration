@@ -11,6 +11,8 @@ codeunit 50100 "I4C Length Posting Handler"
         case SourceType of
             Database::"Sales Line":
                 Lengths.SetFilter("Status Issue", '<>%1', Lengths."Status Issue"::Shipped); 
+            Database::"Purchase Line":
+                Lengths.SetFilter("Status Receipt", '<>%1', Lengths."Status Receipt"::Received); 
         end;
         
         TempLengths.DeleteAll();
@@ -74,9 +76,41 @@ codeunit 50100 "I4C Length Posting Handler"
         RecRef.GetTable(SalesLine);
     end;
 
-    local procedure HandlePurchaseLine(var RecRef: RecordRef)
+    local procedure UpdatePurchaseLine(var PurchaseLine: Record "Purchase Line")
+    var
+        Lengths: Record "I4C Lengths";
+        TotalLength: Decimal;
+        TotalBase: Decimal;
     begin
-        // Similar pattern — use LoadTempLengths without "Status Issue" filter
+        Lengths.FindByTypeAndSystemId(Database::"Purchase Line", PurchaseLine.SystemId, false);
+        Lengths.SetRange("Post", true);
+        Lengths.SetFilter("Status Receipt", '<>%1', Lengths."Status Receipt"::Received); 
+
+        if Lengths.FindSet() then
+            repeat
+                TotalLength += Lengths."Length Actual";
+                TotalBase += Lengths.GetLengthActualInBaseUnits();
+            until Lengths.Next() = 0;
+
+        PurchaseLine.Validate("Qty. to Receive", TotalLength);
+        PurchaseLine."Qty. to Receive (Base)" := TotalBase;
+        PurchaseLine.Modify(false);
+    end;
+
+    local procedure HandlePurchaseLine(var RecRef: RecordRef)
+    var
+        PurchaseLine: Record "Purchase Line"; 
+        ActionResult: Action;
+    begin
+        RecRef.SetTable(PurchaseLine);
+    
+        ActionResult := OpenDialogAndUpdateLengths(Database::"Purchase Line", PurchaseLine.SystemId);
+
+        if ActionResult = Action::LookupOK then begin
+            UpdatePurchaseLine(PurchaseLine);
+        end;
+
+        RecRef.GetTable(PurchaseLine);
     end;
 
     local procedure HandleProdOrderLine(var RecRef: RecordRef)

@@ -111,7 +111,7 @@ page 50140 "I4C Select Lengths"
                 Image = EditLines;
                 Promoted = true;
                 PromotedCategory = Process;
-                Visible = not IsIssue;
+                Visible = ShowEditLengths;
 
                 trigger OnAction()
                 var
@@ -150,8 +150,22 @@ page 50140 "I4C Select Lengths"
     trigger OnAfterGetRecord()
     begin
         IsIssue := Rec.IsIssue();
+        ShowEditLengths := CanShowEditLengths();
+    end;
+
+    local procedure CanShowEditLengths(): Boolean
+    begin
+        case Rec."Source Type" of
+            Database::"Purchase Line":
+                exit(false);
+        end;
+
+        if not IsIssue then
+            exit(true);
+
     end;
 
     var
         IsIssue: Boolean;
+        ShowEditLengths: Boolean;
 }

@@ -38,6 +38,13 @@ page 50100 "I4C Length View"
                     Visible = IsIssue;
                 }
 
+                field("Status Receipt"; Rec."Status Receipt")
+                {
+                    Caption = 'Status';
+                    ApplicationArea = All;
+                    Visible = not IsIssue;
+                }
+
                 field("Is Cutting Required"; Rec."Is Cutting Required")
                 {
                     ApplicationArea = All;
