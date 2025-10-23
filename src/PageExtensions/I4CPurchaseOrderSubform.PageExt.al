@@ -28,6 +28,24 @@ pageextension 50112 "I4C PurchaseOrderSubForm Ext" extends "Purchase Order Subfo
         modify("Qty. to Receive")
         {
             Editable = not isLengthItem;
+
+            trigger OnAssistEdit()
+            var
+                IsHandled: Boolean;
+                RecRef: RecordRef;
+                LengthHandler: Codeunit "I4C Length Posting Handler";
+            begin
+                IsHandled := false;
+
+                if IsHandled then
+                    exit;
+
+                if IsLengthItem then begin
+                    RecRef.GetTable(Rec);
+                    LengthHandler.ProcessPosting(RecRef);
+                    CurrPage.Update();
+                end;
+            end;
         }
 
         modify("Qty. to Invoice")

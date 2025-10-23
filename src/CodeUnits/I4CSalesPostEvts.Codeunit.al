@@ -11,9 +11,9 @@ codeunit 50140 "I4C Sales Post Evts"
         if (SalesLine.IsTemporary) or (SalesLine."Qty. to Ship" = 0) then
             exit;
 
-        isLengthItem := SalesLine.GetItem()."I4C Is Length Item";
+        IsLengthItem := SalesLine.GetItem()."I4C Is Length Item";
         
-        if isLengthItem then begin           
+        if IsLengthItem then begin           
             Lengths.FindByTypeAndSystemId(Database::"Sales Line", SalesLine.SystemId, false);
             Lengths.SetRange(Post, false); 
  
@@ -34,14 +34,13 @@ codeunit 50140 "I4C Sales Post Evts"
     local procedure OnInsertShptEntryRelationOnAfterItemEntryRelationInsert_UpdateLengths(SalesShipmentLine: Record "Sales Shipment Line"; var ItemEntryRelation: Record "Item Entry Relation"; xSalesLine: Record "Sales Line")
     var
         Lengths: Record "I4C Lengths";
-        QtyToShipBase: Decimal;
     begin
         if (xSalesLine.IsTemporary) or (xSalesLine."Qty. to Ship" = 0) then
             exit;
 
-        isLengthItem := xSalesLine.GetItem()."I4C Is Length Item";
+        IsLengthItem := xSalesLine.GetItem()."I4C Is Length Item";
         
-        if isLengthItem then begin  
+        if IsLengthItem then begin  
             Lengths.SetRange("Source Type", Database::"Sales Line");         
             Lengths.SetRange("Source SystemId", xSalesLine.SystemId);
             Lengths.SetRange(Post, true);
@@ -58,5 +57,5 @@ codeunit 50140 "I4C Sales Post Evts"
     end;
 
     var
-        isLengthItem: Boolean;
+        IsLengthItem: Boolean;
 }
