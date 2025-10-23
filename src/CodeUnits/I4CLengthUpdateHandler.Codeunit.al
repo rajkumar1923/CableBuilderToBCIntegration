@@ -11,6 +11,7 @@ codeunit 50112 "I4C Length Update Handler"
         SalesLine: Record "Sales Line";
         PurchaseLine: Record "Purchase Line";
         ProdOrderLine: Record "Prod. Order Line";
+        AsmHeader: Record "Assembly Header";
     begin
         TotalLength := LengthRec.GetTotalLengthFromTypeAndSourceSystemId(
                                                         LengthRec."Source Type",
@@ -32,6 +33,11 @@ codeunit 50112 "I4C Length Update Handler"
                 if ProdOrderLine.GetBySystemId(LengthRec."Source SystemId") then begin
                     ProdOrderLine.Validate(Quantity, TotalLength);
                     ProdOrderLine.Modify(true);
+                end;
+            Database::"Assembly Header":
+                if AsmHeader.GetBySystemId(LengthRec."Source SystemId") then begin
+                    AsmHeader.Validate(Quantity, TotalLength);
+                    AsmHeader.Modify(true);
                 end;
         end;
     end;
@@ -106,7 +112,10 @@ codeunit 50112 "I4C Length Update Handler"
     var
         ReservEntry: Record "Reservation Entry";
     begin
-        if ReservEntry.Get(Rec."Reservation Entry No", not Rec.IsIssue()) then begin
+        if Rec.IsIssue() then
+            exit;
+
+        if Rec.FindLastReservEntryWithLotNo(ReservEntry, Rec."Lot No.") then begin
             ReservEngMgmt.CloseReservEntry(ReservEntry, false, false);
         end;
     end;
@@ -118,10 +127,59 @@ codeunit 50112 "I4C Length Update Handler"
         if Rec.IsIssue() then
             exit;
 
-        if ReservEntry.Get(Rec."Reservation Entry No", true) then begin
+        if Rec.FindLastReservEntryWithLotNo(ReservEntry, Rec."Lot No.") then begin
             ReservEntry.Validate("Quantity (Base)", Rec.GetLengthActualInBaseUnits());
             ReservEntry.Modify();
+
+            ValidateAndBreakReservation(Rec);
         end;
+    end;
+
+    local procedure ValidateAndBreakReservation(var Length: Record "I4C Lengths")
+    var
+        AsmHeader: Record "Assembly Header";
+    begin
+        case Length."Source Type" of
+            Database::"Assembly Header":
+                if AsmHeader.GetBySystemId(Length."Source SystemId") then begin
+                    ValidateAndBreakReservationForAssemblyLength(Length, AsmHeader);
+                end;
+        end;
+    end;
+
+    local procedure ValidateAndBreakReservationForAssemblyLength(var AsmHeaderLength: Record "I4C Lengths"; AsmHeader: Record "Assembly Header")
+    var
+        SalesLength: Record "I4C Lengths";
+    begin
+        SalesLength.Reset();
+        SalesLength.SetRange("Lot No.", AsmHeaderLength."Lot No.");
+        SalesLength.SetRange("Source Type", Database::"Sales Line");
+
+        if SalesLength.FindSet() then begin
+
+            if not CheckTolerance(SalesLength, AsmHeaderLength) then begin
+
+                BreakReservationForSalesLength(SalesLength);
+            end;
+
+        end;
+    end;
+
+    local procedure CheckTolerance(var SourceLength: Record "I4C Lengths"; OutputLength: Record "I4C Lengths"): Boolean
+    begin
+        if (OutputLength."Length Actual" >= SourceLength.GetUnderDeliveryValue())
+        and (OutputLength."Length Actual" <= SourceLength.GetOverDeliveryValue()) then begin
+            exit(true);
+        end;
+
+        exit(false);
+    end;
+
+    local procedure BreakReservationForSalesLength(var SalesLength: Record "I4C Lengths")
+    var
+        LengthReservation: Codeunit "I4C Length Reservation";
+    begin
+        LengthReservation.CancelReservation(SalesLength);
     end;
 
     [EventSubscriber(ObjectType::Table, Database::"I4C Lengths", 'OnAfterDeleteEvent', '', true, true)]

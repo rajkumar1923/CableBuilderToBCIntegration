@@ -70,6 +70,18 @@ table 50111 "I4C Lengths"
         field(10; "Lot No."; Code[50])
         {
             Caption = 'Lot No.';
+
+            trigger OnValidate()
+            var
+                CuttingOrderProcessor: Codeunit "I4C Len Cutting Order Process";
+                ReservEntry: Record "Reservation Entry";
+            begin
+
+                if xRec.FindLastReservEntryWithLotNo(ReservEntry, xRec."Lot No.") then begin
+                    ReservEntry.Validate("Lot No.", Rec."Lot No.");
+                    ReservEntry.Modify(true);
+                end;
+            end;
         }
 
         field(11; "Post"; Boolean)
@@ -279,24 +291,27 @@ table 50111 "I4C Lengths"
             exit(false);
     end;
 
-    procedure FindReservEntryWithEntryNo(
+    procedure FindLastReservEntryWithLotNo(
         var
-            ReservationEntry: Record "Reservation Entry";
-            EntryNo: Integer): Boolean
+            ReservEntry: Record "Reservation Entry";
+            LotNo: Code[50]): Boolean
     begin
-        clear(ReservationEntry);
-        ReservationEntry.InitSortingAndFilters(false);
-        ReservationEntry.SetSourceFilter(
+        clear(ReservEntry);
+
+        ReservEntry.SetSourceFilter(
                                 "Source Type",
                                 "Source Subtype",
                                 "Source ID",
                                 "Source Ref. No.",
                                 false);
-        ReservationEntry.SetSourceFilter('', 0);
-        ReservationEntry.SetFilter("Lot No.", "Lot No.");
-        ReservationEntry.SetFilter("Entry No.", '=%1', EntryNo);
+        ReservEntry.SetSourceFilter('', 0);
 
-        exit(ReservationEntry.FindFirst());
+        if (LotNo <> '') then
+            ReservEntry.SetFilter("Lot No.", LotNo);
+
+        ReservEntry.SetCurrentKey("Entry No.");
+
+        exit(ReservEntry.FindLast());
     end;
 
     procedure FindByTypeAndSystemId(
@@ -431,7 +446,9 @@ table 50111 "I4C Lengths"
 
     procedure IsIssue(): Boolean
     begin
-        exit("Source Type" = Database::"Sales Line");
+        exit(
+            ("Source Type" = Database::"Sales Line")
+        );
     end;
 
     procedure GetUnderDeliveryValueInBaseUnits(): Decimal
@@ -464,6 +481,7 @@ table 50111 "I4C Lengths"
         salesLine: Record "Sales Line";
         purchaseLine: Record "Purchase Line";
         prodOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
     begin
         case "Source Type" of
             Database::"Sales Line":
@@ -475,6 +493,60 @@ table 50111 "I4C Lengths"
             Database::"Prod. Order Line":
                 if prodOrderLine.GetBySystemId("Source SystemId") then
                     exit(prodOrderLine.I4CCalcBaseQty(Qty, FromFieldName, ToFieldName));
+            Database::"Assembly Header":
+                if AssemblyHeader.GetBySystemId("Source SystemId") then
+                    exit(AssemblyHeader.I4CCalcBaseQty(Qty, FromFieldName, ToFieldName));
+
+        end;
+
+        Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
+    end;
+
+    procedure SetReservationEntry(var ReservEntry: Record "Reservation Entry")
+    var
+        salesLine: Record "Sales Line";
+        purchaseLine: Record "Purchase Line";
+        prodOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        case "Source Type" of
+            Database::"Sales Line":
+                if salesLine.GetBySystemId("Source SystemId") then
+                    salesLine.SetReservationEntry(ReservEntry);
+            Database::"Purchase Line":
+                if purchaseLine.GetBySystemId("Source SystemId") then
+                    purchaseLine.SetReservationEntry(ReservEntry);
+            Database::"Prod. Order Line":
+                if prodOrderLine.GetBySystemId("Source SystemId") then
+                    prodOrderLine.SetReservationEntry(ReservEntry);
+            Database::"Assembly Header":
+                if AssemblyHeader.GetBySystemId("Source SystemId") then
+                    AssemblyHeader.SetReservationEntry(ReservEntry);
+            else
+                Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
+        end;
+    end;
+
+    procedure GetSource(): Variant
+    var
+        SalesLine: Record "Sales Line";
+        PurchaseLine: Record "Purchase Line";
+        ProdOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        case "Source Type" of
+            Database::"Sales Line":
+                if SalesLine.GetBySystemId("Source SystemId") then
+                    exit(SalesLine);
+            Database::"Purchase Line":
+                if PurchaseLine.GetBySystemId("Source SystemId") then
+                    exit(PurchaseLine);
+            Database::"Prod. Order Line":
+                if ProdOrderLine.GetBySystemId("Source SystemId") then
+                    exit(ProdOrderLine);
+            Database::"Assembly Header":
+                if AssemblyHeader.GetBySystemId("Source SystemId") then
+                    exit(AssemblyHeader);
         end;
 
         Error(OrderTypeNotSupportedForLenMgmt, "Source Type");

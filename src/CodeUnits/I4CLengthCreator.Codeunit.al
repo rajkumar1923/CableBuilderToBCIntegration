@@ -22,6 +22,8 @@ codeunit 50111 "I4C Length Creator"
                 HandlePurchaseLine(RecRef);
             Database::"Prod. Order Line":
                 HandleProdOrderLine(RecRef);
+            Database::"Assembly Header":
+                HandleAssemblyHeader(RecRef);
             else
                 Error('Handler not implemented for source type: %1', SourceType);
         end;
@@ -73,6 +75,29 @@ codeunit 50111 "I4C Length Creator"
                         PurchaseLine."No.",
                         PurchaseLine."I4C Num Of Lengths",
                         PurchaseLine."I4C Length",
+                        true,
+                        '',
+                        0);
+        end;
+    end;
+
+    local procedure HandleAssemblyHeader(RecRef: RecordRef)
+    var
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        RecRef.SetTable(AssemblyHeader);
+
+        if ((0 < AssemblyHeader."I4C Num Of Lengths")
+        and (0 <> AssemblyHeader."I4C Length")) then begin
+            InsertLength(
+                        AssemblyHeader.SystemId,
+                        Database::"Assembly Header",
+                        AssemblyHeader."Document Type".AsInteger(),
+                        AssemblyHeader."No.",
+                        0,
+                        AssemblyHeader."Item No.",
+                        AssemblyHeader."I4C Num Of Lengths",
+                        AssemblyHeader."I4C Length",
                         true,
                         '',
                         0);

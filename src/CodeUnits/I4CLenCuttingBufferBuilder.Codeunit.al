@@ -33,7 +33,7 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
                 Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(LengthRec); // or suggest via your GetNewLotForLength(Len)
                 Child."Under Delivery" := LengthRec.GetUnderDeliveryValue();
                 Child."Over Delivery" := LengthRec.GetOverDeliveryValue();
-                Child.Selected := false;
+                Child.Selected := true;
 
                 Child.Insert();
 
@@ -55,7 +55,7 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
             Parent."Lot No." := CopyStr(SelectStr(2, ParentKey, '|'), 1, 50);
             Parent."Location Code" := CopyStr(SelectStr(3, ParentKey, '|'), 1, 10);
             Parent."No. of Cuts" := ParentMap.Get(ParentKey);
-            Parent.Selected := false;
+            Parent.Selected := true;
 
             Parent.Insert();
         end;
