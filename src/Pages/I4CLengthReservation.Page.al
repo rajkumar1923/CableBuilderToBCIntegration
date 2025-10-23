@@ -125,6 +125,10 @@ page 50120 "I4C Length Reservation"
             {
 
             }
+            actionref(ProcessCuttingOrder_Prompted; ProcessCuttingOrder)
+            {
+
+            }
         }
 
         area(Processing)
@@ -140,17 +144,17 @@ page 50120 "I4C Length Reservation"
 
                 trigger OnAction()
                 var
-                    itemLedgerEntry: Record "Item Ledger Entry";
-                    lengthReservation: Codeunit "I4C Length Reservation";
+                    ItemLedgerEntry: Record "Item Ledger Entry";
+                    LengthReservation: Codeunit "I4C Length Reservation";
                     SelectedLengths: Record "I4C Lengths";
                 begin
                     CurrPage.SetSelectionFilter(SelectedLengths);
-                    CurrPage.Inventory.Page.GetRecord(itemLedgerEntry);
+                    CurrPage.Inventory.Page.GetRecord(ItemLedgerEntry);
 
                     if SelectedLengths.FindSet() then begin
                         repeat
                             if (SelectedLengths."Status Issue" = SelectedLengths."Status Issue"::Open) then begin
-                                lengthReservation.CreateReservationEntryForSales(itemLedgerEntry, SelectedLengths, true);
+                                LengthReservation.ReserveLengthFromItemLedgerEntry(SelectedLengths, ItemLedgerEntry);
                             end;
                         until SelectedLengths.Next() = 0;
                     end;
@@ -230,6 +234,33 @@ page 50120 "I4C Length Reservation"
                     CurrPage.Update(false);
                 end;
             }
+
+            action(ProcessCuttingOrder)
+            {
+                ApplicationArea = Reservation;
+                Caption = 'Process Cutting(Order)';
+                Image = AssemblyOrder;
+                Enabled = EnableProcessCutting;
+
+                trigger OnAction()
+                var
+                    Lengths: Record "I4C Lengths";
+                    CuttingOrderProcess: Codeunit "I4C Len Cutting Order Process";
+                    Builder: Codeunit "I4C Len Cutting Buffer Builder";
+                    LengthUpdateHandler: Codeunit "I4C Length Update Handler";
+                begin
+                    createSession();
+
+                    CurrPage.SetSelectionFilter(Lengths);
+
+                    if Lengths.FindSet(true) then begin
+                        Builder.BuildForContext(SessionId, SourceType, SystemId);
+
+                        CuttingOrderProcess.ProcessCuttingOrders(SessionId, Lengths);
+
+                    end;
+                end;
+            }
         }
     }
 
@@ -246,12 +277,21 @@ page 50120 "I4C Length Reservation"
             itemFilterAppliedForInventory := true;
         end;
 
+        SystemId := salesLine.SystemId;
+        SourceType := Database::"Sales Line";
+
         CurrPage.Inventory.Page.SetLengthFilter(Rec.GetUnderDeliveryValueInBaseUnits());
     end;
 
     trigger OnAfterGetRecord()
     begin
         statusStyle := Rec.GetIssueStatusStyleText();
+    end;
+
+    local procedure createSession()
+    begin
+        if IsNullGuid(SessionId) then
+            SessionId := CreateGuid();
     end;
 
     var
@@ -261,4 +301,7 @@ page 50120 "I4C Length Reservation"
         lengthReservation: Codeunit "I4C Length Reservation";
         StatusStyle: Text;
         EnableProcessCutting: Boolean;
+        SessionId: Guid;
+        SystemId: Guid;
+        SourceType: Integer;
 }

@@ -1,4 +1,4 @@
-codeunit 50143 "I4C Purch Post Evts"
+codeunit 50145 "I4C Purch Post Evts"
 {
     Subtype = Normal;
 
@@ -12,20 +12,20 @@ codeunit 50143 "I4C Purch Post Evts"
             exit;
 
         IsLengthItem := TempPurchaseLine.GetItem()."I4C Is Length Item";
-        
-        if IsLengthItem then begin           
+
+        if IsLengthItem then begin
             Lengths.FindByTypeAndSystemId(Database::"Purchase Line", TempPurchaseLine.SystemId, false);
-            Lengths.SetRange(Post, false); 
- 
+            Lengths.SetRange(Post, false);
+
             if Lengths.FindSet() then
                 repeat
-                    begin
-                        Lengths.Post := true;
-                        QtyToReceiveBase += Lengths.GetLengthActualInBaseUnits();
-                        Lengths.Modify(false);
-                    end;
+                begin
+                    Lengths.Post := true;
+                    QtyToReceiveBase += Lengths.GetLengthActualInBaseUnits();
+                    Lengths.Modify(false);
+                end;
                 until Lengths.Next() = 0;
-                
+
             TempPurchaseLine."Qty. to Receive (Base)" := QtyToReceiveBase;
         end;
     end;
@@ -44,11 +44,11 @@ codeunit 50143 "I4C Purch Post Evts"
             exit;
 
         IsLengthItem := PurchaseLine.GetItem()."I4C Is Length Item";
-        
-        if IsLengthItem then begin  
+
+        if IsLengthItem then begin
             FilterText := '';
-            First:= true;
-            Lengths.SetRange("Source Type", Database::"Purchase Line");         
+            First := true;
+            Lengths.SetRange("Source Type", Database::"Purchase Line");
             Lengths.SetRange("Source SystemId", PurchaseLine.SystemId);
             Lengths.SetRange("Post", true);
 
@@ -67,7 +67,7 @@ codeunit 50143 "I4C Purch Post Evts"
                 Lengths.SetFilter("Lot No.", FilterText)
             else
                 Lengths.SetRange("Lot No.", '');
-                        
+
             if Lengths.FindSet() then begin
                 repeat
                     Lengths."Status Receipt" := "I4C Length Status Receipt"::Received;

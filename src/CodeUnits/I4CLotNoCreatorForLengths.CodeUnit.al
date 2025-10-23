@@ -11,6 +11,7 @@ codeunit 50113 "I4C Lot No Creator For Lengths"
         TempReservEntry: Record "Reservation Entry" temporary;
         CreatedReservEntry: Record "Reservation Entry";
         ReservStatus: Enum "Reservation Status";
+        AssemblyHeader: Record "Assembly Header";
     begin
         TempReservEntry.Init();
         TempReservEntry."Entry No." := 1;
@@ -73,6 +74,22 @@ codeunit 50113 "I4C Lot No Creator For Lengths"
                         CreateReservEntry.CreateEntry(
                                 ProdOrderLine."Item No.", ProdOrderLine."Variant Code", ProdOrderLine."Location Code",
                                 '', ProdOrderLine."Due Date", 0D, 0, ReservStatus::Surplus);
+
+                        CreateReservEntry.GetLastEntry(CreatedReservEntry);
+                    end;
+                end;
+            Database::"Assembly Header":
+                begin
+                    if AssemblyHeader.GetBySystemId(Length."Source SystemId") then begin
+                        CreateReservEntry.SetDates(0D, AssemblyHeader."Due Date");
+
+                        CreateReservEntry.CreateReservEntryFor(
+                                Database::"Assembly Header", AssemblyHeader."Document Type".AsInteger(),
+                                AssemblyHeader."No.", '', 0, 0, AssemblyHeader."Qty. per Unit of Measure",
+                                TempReservEntry.Quantity, TempReservEntry."Quantity (Base)", TempReservEntry);
+
+                        CreateReservEntry.CreateEntry(
+                                AssemblyHeader."Item No.", AssemblyHeader."Variant Code", AssemblyHeader."Location Code", '', AssemblyHeader."Due Date", 0D, 0, ReservStatus::Surplus);
 
                         CreateReservEntry.GetLastEntry(CreatedReservEntry);
                     end;

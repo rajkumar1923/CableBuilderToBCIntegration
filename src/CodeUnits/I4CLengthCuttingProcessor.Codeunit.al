@@ -279,7 +279,7 @@ codeunit 50115 "I4C Length Cutting Processor"
                 ItemLedgerEntry.SetFilter("Lot No.", LotNo);
 
                 if ItemLedgerEntry.FindFirst() then
-                    LengthReservation.CreateReservationEntryForSales(ItemLedgerEntry, LengthRec, true);
+                    LengthReservation.ReserveLengthFromItemLedgerEntry(LengthRec, ItemLedgerEntry);
             end;
         end;
     end;
