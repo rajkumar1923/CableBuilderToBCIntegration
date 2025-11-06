@@ -14,13 +14,13 @@ codeunit 50135 "I4C Tracking Spec Evts"
 
         Item.Get(ReservationEntry."Item No.");
         IsLengthItem := Item."I4C Is Length Item";
-        
+
         if IsLengthItem then begin
             FilterText := '';
-            First:= true;
-            
+            First := true;
+
             Lengths.SetSourceFilter(ReservationEntry."Source Type", ReservationEntry."Source Subtype", ReservationEntry."Source ID", ReservationEntry."Source Ref. No.", false);
-            Lengths.SetRange(Post, true); 
+            Lengths.SetRange(Post, true);
 
             if Lengths.FindSet() then
                 repeat
@@ -28,7 +28,7 @@ codeunit 50135 "I4C Tracking Spec Evts"
                     if Lengths.IsCuttingRequired() then begin
                         Error('Please perform cutting for lot %1 before shipping.', LotNo);
                     end;
-                    if LotNo <>'' then begin
+                    if LotNo <> '' then begin
                         if not First then
                             FilterText += '|';
                         FilterText += Format(LotNo);

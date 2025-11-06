@@ -22,6 +22,8 @@ codeunit 50111 "I4C Length Creator"
                 HandlePurchaseLine(RecRef);
             Database::"Prod. Order Line":
                 HandleProdOrderLine(RecRef);
+            Database::"Transfer Line":
+                HandleTransferLineOutBound(RecRef);
             Database::"Assembly Header":
                 HandleAssemblyHeader(RecRef);
             else
@@ -131,12 +133,38 @@ codeunit 50111 "I4C Length Creator"
     end;
 
     /// <summary>
+    /// Handles insertion of Lengths record for a Transfer Line.
+    /// </summary>
+    local procedure HandleTransferLineOutBound(RecRef: RecordRef)
+    var
+        TransferLine: Record "Transfer Line";
+    begin
+        RecRef.SetTable(TransferLine);
+
+        if ((0 < TransferLine."I4C Num Of Lengths")
+        and (0 <> TransferLine."I4C Length")) then begin
+            InsertLength(
+                        TransferLine.SystemId,
+                        Database::"Transfer Line",
+                        "Transfer Direction"::Outbound.AsInteger(),
+                        TransferLine."Document No.",
+                        TransferLine."Line No.",
+                        TransferLine."Item No.",
+                        TransferLine."I4C Num Of Lengths",
+                        TransferLine."I4C Length",
+                        false,
+                        '',
+                        0);
+        end;
+    end;
+
+    /// <summary>
     /// Core logic to insert or update a Lengths record.
     /// </summary>
     local procedure InsertLength(
         SystemId: Guid;
         SourceType: Integer;
-        SourceSubTye: Option;
+        SourceSubType: Option;
         DocumentNo: Code[20];
         SourceRefNo: Integer;
         ItemNo: Code[20];
@@ -161,7 +189,7 @@ codeunit 50111 "I4C Length Creator"
             Lengths."Entry No." := 0;
             Lengths."Source Type" := SourceType;
             Lengths."Source SystemId" := SystemId;
-            Lengths."Source Subtype" := SourceSubTye; 
+            Lengths."Source Subtype" := SourceSubType;
             Lengths."Source ID" := DocumentNo;
             Lengths."Source Ref. No." := SourceRefNo;
             Lengths."Length In order Unit" := Length;

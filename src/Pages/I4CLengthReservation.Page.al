@@ -48,7 +48,7 @@ page 50120 "I4C Length Reservation"
                         ApplicationArea = Reservation;
                     }
 
-                    field("Location Code"; Rec."Location Code")
+                    field("Location Code"; Rec.GetLocationCode())
                     {
                         ApplicationArea = Reservation;
                         Visible = false;
@@ -94,8 +94,6 @@ page 50120 "I4C Length Reservation"
 
                 part("Inventory"; "I4C Inventory - Length Reserv")
                 {
-                    // Filter on the sales orders that relate to the customer in the card page.
-                    SubPageLink = "Item No." = FIELD("Item No."), "Location Code" = field("Location Code");
                     UpdatePropagation = Both;
                 }
             }
@@ -139,7 +137,7 @@ page 50120 "I4C Length Reservation"
                 ToolTip = 'Reserve the selected length.';
                 Image = Reserve;
                 ApplicationArea = Reservation;
-                Enabled = not currentRecordReserved;
+                Enabled = not CurrentRecordReserved;
                 Scope = Repeater;
 
                 trigger OnAction()
@@ -165,7 +163,7 @@ page 50120 "I4C Length Reservation"
 
             action(CancelReserve)
             {
-                Enabled = currentRecordReserved;
+                Enabled = CurrentRecordReserved;
                 ApplicationArea = Reservation;
                 Caption = 'Cancel Reservation';
                 Image = Cancel;
@@ -264,21 +262,47 @@ page 50120 "I4C Length Reservation"
         }
     }
 
+    local procedure ApplyLocFilter()
+    var
+        Loc: Code[10];
+    begin
+        Loc := Rec.GetLocationCode();
+        CurrPage.Inventory.PAGE.SetLocationFilter(Loc);
+    end;
+
+    trigger OnOpenPage()
+    begin
+        ApplyLocFilter();
+    end;
+
     trigger OnAfterGetCurrRecord()
     begin
-        currentRecordReserved := Rec."Lot No." <> '';
+        CurrentRecordReserved := Rec."Lot No." <> '';
         EnableProcessCutting := Rec."Is Cutting Required";
 
-        if (salesLine."Document No." = '') then
-            salesLine.GetBySystemId(rec."Source SystemId");
+        case Rec."Source Type" of
+            Database::"Sales Line":
+                if SalesLine."Document No." = '' then begin
+                    if SalesLine.GetBySystemId(Rec."Source SystemId") then begin
+                        SourceType := Database::"Sales Line";
+                        SystemId := SalesLine.SystemId;
+                    end;
+
+                end;
+            Database::"Transfer Line":
+                if TransferLine."Document No." = '' then begin
+                    if TransferLine.GetBySystemId(Rec."Source SystemId") then begin
+                        SourceType := Database::"Transfer Line";
+                        SystemId := TransferLine.SystemId;
+                    end;
+
+                end;
+        end;
 
         if (not itemFilterAppliedForInventory) then begin
             CurrPage.Inventory.Page.SetItemFilter(Rec."Item No.");
             itemFilterAppliedForInventory := true;
         end;
-
-        SystemId := salesLine.SystemId;
-        SourceType := Database::"Sales Line";
 
         CurrPage.Inventory.Page.SetLengthFilter(Rec.GetUnderDeliveryValueInBaseUnits());
     end;
@@ -296,8 +320,9 @@ page 50120 "I4C Length Reservation"
 
     var
         itemFilterAppliedForInventory: Boolean;
-        salesLine: Record "Sales Line";
-        currentRecordReserved: Boolean;
+        SalesLine: Record "Sales Line";
+        TransferLine: Record "Transfer Line";
+        CurrentRecordReserved: Boolean;
         lengthReservation: Codeunit "I4C Length Reservation";
         StatusStyle: Text;
         EnableProcessCutting: Boolean;

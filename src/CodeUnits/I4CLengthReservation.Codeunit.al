@@ -59,6 +59,7 @@ codeunit 50114 "I4C Length Reservation"
         ItemLedgerEntry.CalcFields("Reserved Quantity");
 
         ReserveLengthFromTrackingSpecification(Length, TrackingSpecification, ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity")
+
     end;
 
     procedure ReserveLengthFromAssemblyHeader(
@@ -110,7 +111,9 @@ codeunit 50114 "I4C Length Reservation"
         ReservMgt.CreateReservation(
           ReservEntry.Description, 0D, 0, QtyToReserveBase, TrackingSpecification);
 
-        UpdateLengthWithReservation(Length, TrackingSpecification."Lot No.")
+        UpdateLengthWithReservation(Length, TrackingSpecification."Lot No.");
+
+        SynchronizeLinkedSources(Length, '');
     end;
 
     local procedure CalculateQuantityToAssign(
@@ -154,6 +157,34 @@ codeunit 50114 "I4C Length Reservation"
         Length.Modify(true);
     end;
 
+    procedure SynchronizeLinkedSources(
+        var Length: Record "I4C Lengths";
+        LotNo: Code[50]): Boolean
+    var
+        ReservEntry: Record "Reservation Entry";
+        ItemTrackingMgt: Codeunit "Item Tracking Management";
+        CurrentSourceRowID: Text[250];
+        SecondSourceRowID: Text[250];
+    begin
+        Length.FindLastReservEntryWithLotNo(ReservEntry, LotNo);
+
+        CurrentSourceRowID :=
+          ItemTrackingMgt.ComposeRowID(ReservEntry."Source Type",
+            0, ReservEntry."Source ID", ReservEntry."Source Batch Name",
+            ReservEntry."Source Prod. Order Line", ReservEntry."Source Ref. No.");
+        SecondSourceRowID :=
+          ItemTrackingMgt.ComposeRowID(ReservEntry."Source Type",
+            1, ReservEntry."Source ID", ReservEntry."Source Batch Name",
+            ReservEntry."Source Prod. Order Line", ReservEntry."Source Ref. No.");
+        if CurrentSourceRowID = '' then
+            exit(false);
+        if SecondSourceRowID = '' then
+            exit(false);
+
+        ItemTrackingMgt.SynchronizeItemTracking(CurrentSourceRowID, SecondSourceRowID, '');
+        exit(true);
+    end;
+
     procedure CancelReservation(var Length: Record "I4C Lengths")
     var
         ReservEntry: Record "Reservation Entry";
@@ -164,14 +195,13 @@ codeunit 50114 "I4C Length Reservation"
             if ReservEntry.Get(ReservEntry."Entry No.", not ReservEntry.Positive) then
                 ReservEngineMgt.CloseSurplusTrackingEntry(ReservEntry);
 
+            Length."Lot No." := '';
+            Length."Reservation Entry No" := 0;
+            Length.Validate("Length Actual", Length."Length In order Unit");
+            Length."Status Issue" := "I4C Length Status Issue"::Open;
+            Length."Is Cutting Required" := false;
 
-            // Length."Lot No." := '';
-            // Length."Reservation Entry No" := 0;
-            // Length.Validate("Length Actual", Length."Length In order Unit");
-            // Length."Status Issue" := "I4C Length Status Issue"::Open;
-            // Length."Is Cutting Required" := false;
-
-            // Length.Modify(true);
+            Length.Modify(true);
 
             Commit();
         end;
@@ -189,11 +219,9 @@ codeunit 50114 "I4C Length Reservation"
 
         Item := Length.GetItem();
 
-        Length.CalcFields("Location Code");
-
         ItemLedgerEntry.SetRange("Item No.", Length."Item No.");
         ItemLedgerEntry.FindLinesWithItemToPlan(Item, false);
-        ItemLedgerEntry.SetRange("Location Code", Length."Location Code");
+        ItemLedgerEntry.SetRange("Location Code", Length.GetLocationCode());
 
         ItemLedgerEntry.SetFilter("Remaining Quantity", '>=%1', length.GetUnderDeliveryValueInBaseUnits());
 

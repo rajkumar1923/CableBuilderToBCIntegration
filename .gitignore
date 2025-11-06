@@ -6,3 +6,9 @@
 
 # launch.json 
 .vscode/launch.json
+
+# .app files
+*.app
+
+# All AL cache folder
+.alcache/

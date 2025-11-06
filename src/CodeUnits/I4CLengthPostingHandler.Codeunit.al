@@ -13,6 +13,15 @@ codeunit 50100 "I4C Length Posting Handler"
                 Lengths.SetFilter("Status Issue", '<>%1', Lengths."Status Issue"::Shipped);
             Database::"Purchase Line":
                 Lengths.SetFilter("Status Receipt", '<>%1', Lengths."Status Receipt"::Received);
+            Database::"Transfer Line":
+                begin
+                    if TansferDirection = "Transfer direction"::Outbound then begin
+                        Lengths.SetFilter("Status Issue", '<%1', Lengths."Status Issue"::Shipped.AsInteger());
+                    end
+                    else begin
+                        Lengths.SetFilter("Status Issue", '%1', Lengths."Status Issue"::Shipped);
+                    end;
+                end;
         end;
 
         TempLengths.DeleteAll();
@@ -156,6 +165,78 @@ codeunit 50100 "I4C Length Posting Handler"
         RecRef.GetTable(AsmHeader);
     end;
 
+    local procedure UpdateTransferLine(var TransferLine: Record "Transfer Line")
+    var
+        Lengths: Record "I4C Lengths";
+        TotalLength: Decimal;
+        TotalBase: Decimal;
+    begin
+        if TansferDirection = "Transfer direction"::Outbound then begin
+            UpdateQtyToShipInTrasnferLine(TransferLine);
+        end
+        else begin
+            UpdateQtyToReceiveInTrasnferLine(TransferLine);
+        end;
+    end;
+
+    local procedure UpdateQtyToShipInTrasnferLine(var TransferLine: Record "Transfer Line")
+    var
+        Lengths: Record "I4C Lengths";
+        TotalLength: Decimal;
+        TotalBase: Decimal;
+    begin
+        Lengths.FindByTypeAndSystemId(Database::"Transfer Line", TransferLine.SystemId, false);
+        Lengths.SetRange("Post", true);
+        Lengths.SetFilter("Status Issue", '<%1', Lengths."Status Issue"::Shipped.AsInteger());
+
+        if Lengths.FindSet() then
+            repeat
+                TotalLength += Lengths."Length Actual";
+                TotalBase += Lengths.GetLengthActualInBaseUnits();
+            until Lengths.Next() = 0;
+
+        TransferLine.Validate("Qty. to Ship", TotalLength);
+        TransferLine."Qty. to Ship (Base)" := TotalBase;
+        TransferLine.Modify(false);
+    end;
+
+    local procedure UpdateQtyToReceiveInTrasnferLine(var TransferLine: Record "Transfer Line")
+    var
+        Lengths: Record "I4C Lengths";
+        TotalLength: Decimal;
+        TotalBase: Decimal;
+    begin
+        Lengths.FindByTypeAndSystemId(Database::"Transfer Line", TransferLine.SystemId, false);
+        Lengths.SetRange("Post", true);
+        Lengths.SetFilter("Status Issue", '%1', Lengths."Status Issue"::Shipped);
+
+        if Lengths.FindSet() then
+            repeat
+                TotalLength += Lengths."Length Actual";
+                TotalBase += Lengths.GetLengthActualInBaseUnits();
+            until Lengths.Next() = 0;
+
+        TransferLine.Validate("Qty. to Receive", TotalLength);
+        TransferLine."Qty. to Receive (Base)" := TotalBase;
+        TransferLine.Modify(false);
+    end;
+
+    local procedure HandleTransferLine(var RecRef: RecordRef)
+    var
+        TransferLine: Record "Transfer Line";
+        ActionResult: Action;
+    begin
+        RecRef.SetTable(TransferLine);
+
+        ActionResult := OpenDialogAndUpdateLengths(Database::"Transfer Line", TransferLine.SystemId);
+
+        if ActionResult = Action::LookupOK then begin
+            UpdateTransferLine(TransferLine);
+        end;
+
+        RecRef.GetTable(TransferLine);
+    end;
+
     procedure ProcessPosting(var RecRef: RecordRef)
     var
     begin
@@ -173,8 +254,18 @@ codeunit 50100 "I4C Length Posting Handler"
                 HandleProdOrderLine(RecRef);
             Database::"Assembly Header":
                 HandleAsmHeader(RecRef);
+            Database::"Transfer Line":
+                HandleTransferLine(RecRef);
             else
                 Error('Handler not implemented for source type: %1', RecRef.Number());
         end;
     end;
+
+    procedure setTrasnferDirection(Direction: Enum "Transfer Direction")
+    begin
+        TansferDirection := Direction;
+    end;
+
+    var
+        TansferDirection: Enum "Transfer Direction";
 }

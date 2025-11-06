@@ -18,6 +18,15 @@ codeunit 50122 "I4C LengthSummaryTree"
         ));
     end;
 
+    procedure LoadBreakdownFromTreansfer(TrasnferLine: Record "Transfer Line"): Text
+    begin
+        exit(BuildLoadbreakdown(
+                Database::"Transfer Line",
+                TrasnferLine.SystemId,
+                TrasnferLine."Unit of Measure Code"
+        ));
+    end;
+
     local procedure BuildLoadbreakdown(
         SourceType: Integer;
         SystemId: Guid;
