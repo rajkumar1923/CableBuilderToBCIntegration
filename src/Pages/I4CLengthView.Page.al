@@ -30,7 +30,7 @@ page 50100 "I4C Length View"
                     Editable = false;
                 }
 
-                field("Status Issue"; Rec."Status Issue")
+                field("Status Issue"; GetLengthStatus())
                 {
                     Caption = 'Status';
                     ApplicationArea = All;
@@ -59,7 +59,7 @@ page 50100 "I4C Length View"
                     Visible = false;
                 }
 
-                field("Location Code"; Rec."Location Code")
+                field("Location Code"; Rec.GetLocationCode())
                 {
                     ApplicationArea = All;
                     Visible = false;
@@ -171,6 +171,15 @@ page 50100 "I4C Length View"
             }
         }
     }
+
+    procedure GetLengthStatus(): Text[30]
+    begin
+        if (Rec."Source Type" = Database::"Transfer Line")
+        and (rec."Status Issue" = "I4C Length Status Issue"::Sold) then
+            exit('Received')
+        else
+            exit(Format(Rec."Status Issue"));
+    end;
 
 
     trigger OnAfterGetRecord()

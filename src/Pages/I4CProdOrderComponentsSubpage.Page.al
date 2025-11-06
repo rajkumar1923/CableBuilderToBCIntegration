@@ -34,6 +34,14 @@ page 50133 "I4C Lengths for Allocation Sub"
         exit(Rec."Entry No.");
     end;
 
+    procedure getSelectedLengths(
+        var SelectedLengths: Record "I4C Lengths"
+    )
+    begin
+        CurrPage.SetSelectionFilter(SelectedLengths);
+        SelectedLengths.FindSet();
+    end;
+
     local procedure FilterToCurrentLine()
     var
         POLine: Record "Prod. Order Line";

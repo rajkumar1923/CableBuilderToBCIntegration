@@ -150,6 +150,7 @@ page 50140 "I4C Select Lengths"
     trigger OnAfterGetRecord()
     begin
         IsIssue := Rec.IsIssue();
+        IsRecipt := Rec.IsReciept();
         ShowEditLengths := CanShowEditLengths();
     end;
 
@@ -167,5 +168,6 @@ page 50140 "I4C Select Lengths"
 
     var
         IsIssue: Boolean;
+        IsRecipt: Boolean;
         ShowEditLengths: Boolean;
 }

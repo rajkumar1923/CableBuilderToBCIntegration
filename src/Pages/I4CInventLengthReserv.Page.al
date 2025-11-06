@@ -90,6 +90,15 @@ page 50122 "I4C Inventory - Length Reserv"
         CurrPage.Update(false);
     end;
 
+
+    procedure SetLocationFilter(Loc: Code[10])
+    begin
+        Rec.FilterGroup(2);
+        Rec.SetRange("Location Code", Loc);
+        Rec.FilterGroup(0);
+        CurrPage.Update(false);
+    end;
+
     procedure getSelectedRecord(): Record "Item Ledger Entry"
     begin
         exit(Rec);

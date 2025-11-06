@@ -270,12 +270,11 @@ codeunit 50115 "I4C Length Cutting Processor"
             DictOfLengthsAndNewLots.Get(LengthEntryNo, LotNo);
 
             if LengthRec.Get(LengthEntryNo) then begin
-                LengthRec.CalcFields("Location Code");
 
                 Item.Get(LengthRec."Item No.");
                 ItemLedgerEntry.FindLinesWithItemToPlan(Item, false);
                 ItemLedgerEntry.SetFilter("Remaining Quantity", '=%1', LengthRec.GetLengthActualInBaseUnits());
-                ItemLedgerEntry.SetFilter("Location Code", LengthRec."Location Code");
+                ItemLedgerEntry.SetFilter("Location Code", LengthRec.GetLocationCode());
                 ItemLedgerEntry.SetFilter("Lot No.", LotNo);
 
                 if ItemLedgerEntry.FindFirst() then

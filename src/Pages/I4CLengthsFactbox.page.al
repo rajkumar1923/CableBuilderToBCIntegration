@@ -20,7 +20,7 @@ page 50123 "I4C Lengths FactBox"
                 ApplicationArea = All;
             }
 
-            field("Location Code"; Rec."Location Code")
+            field("Location Code"; Rec.GetLocationCode())
             {
                 ApplicationArea = All;
             }

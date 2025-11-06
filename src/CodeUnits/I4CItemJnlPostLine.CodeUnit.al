@@ -27,11 +27,6 @@ codeunit 50102 "I4C Item Jnl.-Post Line Evts"
                 until Lengths.NEXT() = 0;
         end
 
-
-
     end;
-
-
-
 
 }

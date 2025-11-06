@@ -98,6 +98,8 @@ table 50111 "I4C Lengths"
         {
             FieldClass = FlowField;
             CalcFormula = lookup("Sales Line"."Location Code" where(SystemId = field("Source SystemId")));
+            ObsoleteState = Removed;
+            ObsoleteReason = 'Method is added to find the Location code of a length';
         }
 
         field(16; "Tolerance Type"; Enum "I4C Tolerance Type")
@@ -304,7 +306,7 @@ table 50111 "I4C Lengths"
                                 "Source ID",
                                 "Source Ref. No.",
                                 false);
-        ReservEntry.SetSourceFilter('', 0);
+        ReservEntry.SetSourceFilter('', "Source Prod. Order Line");
 
         if (LotNo <> '') then
             ReservEntry.SetFilter("Lot No.", LotNo);
@@ -341,7 +343,7 @@ table 50111 "I4C Lengths"
     begin
         if Rec.IsTemporary() then
             exit;
-            
+
         handleFieldChanges(Rec, xRec);
     end;
 
@@ -438,17 +440,55 @@ table 50111 "I4C Lengths"
     end;
 
     procedure GetLocationCode(): Code[10]
+    var
+        SalesLine: Record "Sales Line";
+        TransferLine: Record "Transfer Line";
+        PurchaseLine: Record "Purchase Line";
+        ProdOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
     begin
-        CalcFields("Location Code");
 
-        exit("Location Code");
+        case Rec."Source Type" of
+            Database::"Sales Line":
+                begin
+                    if SalesLine.GetBySystemId(rec."Source SystemId") then
+                        exit(SalesLine."Location Code");
+                end;
+            database::"Transfer Line":
+                begin
+                    if TransferLine.GetBySystemId(rec."Source SystemId") then
+                        exit(TransferLine."Transfer-from Code");
+                end;
+            Database::"Purchase Line":
+                begin
+                    if PurchaseLine.GetBySystemId(rec."Source SystemId") then
+                        exit(PurchaseLine."Location Code");
+                end;
+            Database::"Prod. Order Line":
+                begin
+                    if ProdOrderLine.GetBySystemId(rec."Source SystemId") then
+                        exit(ProdOrderLine."Location Code");
+                end;
+            database::"Assembly Header":
+                begin
+                    if AssemblyHeader.GetBySystemId(rec."Source SystemId") then
+                        exit(AssemblyHeader."Location Code");
+                end;
+            else begin
+                Error('Handler not implemented for source type: %1', Rec."Source Type");
+            end;
+        end;
     end;
+
 
     procedure IsIssue(): Boolean
     begin
-        exit(
-            ("Source Type" = Database::"Sales Line")
-        );
+        exit(("Source Type" = Database::"Sales Line") or ("Source Type" = Database::"Transfer Line"));
+    end;
+
+    procedure IsReciept(): Boolean
+    begin
+        exit(("Source Type" = Database::"Prod. Order Line") or ("Source Type" = Database::"Transfer Line") or ("Source Type" = Database::"Purchase Line"));
     end;
 
     procedure GetUnderDeliveryValueInBaseUnits(): Decimal
@@ -478,21 +518,25 @@ table 50111 "I4C Lengths"
 
     procedure CalcBaseQty(Qty: Decimal; FromFieldName: Text; ToFieldName: Text): Decimal
     var
-        salesLine: Record "Sales Line";
+        SalesLine: Record "Sales Line";
         purchaseLine: Record "Purchase Line";
         prodOrderLine: Record "Prod. Order Line";
         AssemblyHeader: Record "Assembly Header";
+        TransferLine: Record "Transfer Line";
     begin
         case "Source Type" of
             Database::"Sales Line":
-                if salesLine.GetBySystemId("Source SystemId") then
-                    exit(salesLine.CalcBaseQty(Qty, FromFieldName, ToFieldName));
+                if SalesLine.GetBySystemId("Source SystemId") then
+                    exit(SalesLine.CalcBaseQty(Qty, FromFieldName, ToFieldName));
             Database::"Purchase Line":
                 if purchaseLine.GetBySystemId("Source SystemId") then
                     exit(purchaseLine.CalcBaseQty(Qty, FromFieldName, ToFieldName));
             Database::"Prod. Order Line":
                 if prodOrderLine.GetBySystemId("Source SystemId") then
                     exit(prodOrderLine.I4CCalcBaseQty(Qty, FromFieldName, ToFieldName));
+            Database::"Transfer Line":
+                if TransferLine.GetBySystemId("Source SystemId") then
+                    exit(TransferLine.I4CCalcBaseQty(Qty, FromFieldName, ToFieldName));
             Database::"Assembly Header":
                 if AssemblyHeader.GetBySystemId("Source SystemId") then
                     exit(AssemblyHeader.I4CCalcBaseQty(Qty, FromFieldName, ToFieldName));
@@ -508,6 +552,7 @@ table 50111 "I4C Lengths"
         purchaseLine: Record "Purchase Line";
         prodOrderLine: Record "Prod. Order Line";
         AssemblyHeader: Record "Assembly Header";
+        TransferLine: Record "Transfer Line";
     begin
         case "Source Type" of
             Database::"Sales Line":
@@ -522,6 +567,9 @@ table 50111 "I4C Lengths"
             Database::"Assembly Header":
                 if AssemblyHeader.GetBySystemId("Source SystemId") then
                     AssemblyHeader.SetReservationEntry(ReservEntry);
+            Database::"Transfer Line":
+                if TransferLine.GetBySystemId("Source SystemId") then
+                    TransferLine.SetReservationEntry(ReservEntry, "transfer direction"::Outbound);
             else
                 Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
         end;
@@ -533,6 +581,7 @@ table 50111 "I4C Lengths"
         PurchaseLine: Record "Purchase Line";
         ProdOrderLine: Record "Prod. Order Line";
         AssemblyHeader: Record "Assembly Header";
+        TransferLine: Record "Transfer Line";
     begin
         case "Source Type" of
             Database::"Sales Line":
@@ -547,6 +596,9 @@ table 50111 "I4C Lengths"
             Database::"Assembly Header":
                 if AssemblyHeader.GetBySystemId("Source SystemId") then
                     exit(AssemblyHeader);
+            Database::"Transfer Line":
+                if TransferLine.GetBySystemId("Source SystemId") then
+                    exit(TransferLine);
         end;
 
         Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
