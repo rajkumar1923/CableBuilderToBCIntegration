@@ -30,12 +30,12 @@ page 50100 "I4C Length View"
                     Editable = false;
                 }
 
-                field("Status Issue"; GetLengthStatus())
+                field("Status Issue"; Rec."Status Issue")
                 {
                     Caption = 'Status';
                     ApplicationArea = All;
                     StyleExpr = StatusStyle;
-                    Visible = IsIssue;
+                    Visible = IsIssue and not IsTransfer;
                 }
 
                 field("Status Receipt"; Rec."Status Receipt")
@@ -43,6 +43,14 @@ page 50100 "I4C Length View"
                     Caption = 'Status';
                     ApplicationArea = All;
                     Visible = not IsIssue;
+                }
+
+                field("Trasnfer Status Issue"; GetTrasnferLengthStatus())
+                {
+                    Caption = 'Status';
+                    ApplicationArea = All;
+                    StyleExpr = StatusStyle;
+                    Visible = IsTransfer;
                 }
 
                 field("Is Cutting Required"; Rec."Is Cutting Required")
@@ -172,7 +180,7 @@ page 50100 "I4C Length View"
         }
     }
 
-    procedure GetLengthStatus(): Text[30]
+    procedure GetTrasnferLengthStatus(): Text[30]
     begin
         if (Rec."Source Type" = Database::"Transfer Line")
         and (rec."Status Issue" = "I4C Length Status Issue"::Sold) then
@@ -186,10 +194,12 @@ page 50100 "I4C Length View"
     begin
         statusStyle := Rec.GetIssueStatusStyleText();
         IsIssue := Rec.IsIssue();
+        IsTransfer := Rec.IsTransfer();
     end;
 
     var
         StatusStyle: Text;
         IsIssue: Boolean;
+        IsTransfer: Boolean;
 
 }
