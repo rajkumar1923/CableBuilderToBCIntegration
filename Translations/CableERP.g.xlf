@@ -598,6 +598,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Length View - Control Status Receipt - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 2853421249 - Control 3904095450 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Status</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Length View - Control Trasnfer Status Issue - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 2853421249 - Control 1059347481 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Under Delivery Value</source>
           <note from="Developer" annotates="general" priority="2"></note>

@@ -491,6 +491,11 @@ table 50111 "I4C Lengths"
         exit(("Source Type" = Database::"Prod. Order Line") or ("Source Type" = Database::"Transfer Line") or ("Source Type" = Database::"Purchase Line"));
     end;
 
+    procedure IsTransfer(): Boolean
+    begin
+        exit("Source Type" = Database::"Transfer Line");
+    end;
+
     procedure GetUnderDeliveryValueInBaseUnits(): Decimal
     begin
         exit(CalcBaseQty(
