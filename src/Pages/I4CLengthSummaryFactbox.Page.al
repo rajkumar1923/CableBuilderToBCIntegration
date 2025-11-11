@@ -104,7 +104,7 @@ page 50134 "I4C SalesLengthSummary Factbox"
 
                 ReservedLengths.SetRange("Source Type", Database::"Sales Line");
                 ReservedLengths.SetRange("Source SystemId", Rec.SystemId);
-                ReservedLengths.SetRange("Status Issue", Lengths."Status Issue"::Reserved);
+                ReservedLengths.SetRange("Status Issue", Lengths."Status Issue"::ReservedPhysical);
 
                 UnreservedLengths.SetRange("Source Type", Database::"Sales Line");
                 UnreservedLengths.SetRange("Source SystemId", Rec.SystemId);

@@ -61,6 +61,57 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
         end;
     end;
 
+    procedure BuildForContextForSelectedLengths(SessionId: Guid; SourceType: Integer; SourceSystemId: Guid; var Lengths: Record "I4C Lengths")
+    var
+        Parent: Record "I4C Len Cutting Input Len";
+        Child: Record "I4C Len Cutting Output Len";
+        ParentKey: Text[200];
+        ParentMap: Dictionary of [Text, Integer]; // count per (Item|Lot|Loc)
+        CuttingProcessor: Codeunit "I4C Length Cutting Processor";
+    begin
+        ClearSession(SessionId);
+
+        repeat
+            // Child row
+            Child.Init();
+            Child."Entry No." := 0;
+            Child."Session Id" := SessionId;
+            Child."Item No." := Lengths."Item No.";
+            Child."Input Lot No." := Lengths."Lot No.";
+            Child."Length Entry No." := Lengths."Entry No.";
+            Child."Cut Length" := Lengths."Length Actual";
+            Child."Location Code" := Lengths.GetLocationCode();
+            Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(Lengths); // or suggest via your GetNewLotForLength(Len)
+            Child."Under Delivery" := Lengths.GetUnderDeliveryValue();
+            Child."Over Delivery" := Lengths.GetOverDeliveryValue();
+            Child.Selected := true;
+
+            Child.Insert();
+
+            // Accumulate parent counts
+            ParentKey := StrSubstNo('%1|%2|%3', Lengths."Item No.", Lengths."Lot No.", Lengths.GetLocationCode());
+            if not ParentMap.ContainsKey(ParentKey) then
+                ParentMap.Add(ParentKey, 1)
+            else
+                ParentMap.Set(ParentKey, ParentMap.Get(ParentKey) + 1);
+        until Lengths.Next() = 0;
+
+        // 2) Build parent rows from the map
+        foreach ParentKey in ParentMap.Keys do begin
+            Parent.Init();
+
+            Parent."Entry No." := 0;
+            Parent."Session Id" := SessionId;
+            Parent."Item No." := CopyStr(SelectStr(1, ParentKey, '|'), 1, 20);
+            Parent."Lot No." := CopyStr(SelectStr(2, ParentKey, '|'), 1, 50);
+            Parent."Location Code" := CopyStr(SelectStr(3, ParentKey, '|'), 1, 10);
+            Parent."No. of Cuts" := ParentMap.Get(ParentKey);
+            Parent.Selected := true;
+
+            Parent.Insert();
+        end;
+    end;
+
     procedure ClearSession(SessionId: Guid)
     var
         Parent: Record "I4C Len Cutting Input Len";

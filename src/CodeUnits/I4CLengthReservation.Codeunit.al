@@ -87,6 +87,31 @@ codeunit 50114 "I4C Length Reservation"
 
     end;
 
+    procedure ReserveLengthFromProdOrderLine(
+            var Length: Record "I4C Lengths";
+            ProdOrderLine: Record "Prod. Order Line";
+            LotNo: Code[50])
+    var
+        TrackingSpecification: Record "Tracking Specification";
+    begin
+
+        TrackingSpecification.InitTrackingSpecification(
+          DATABASE::"Prod. Order Line",
+          ProdOrderLine.Status.AsInteger(),
+          ProdOrderLine."Prod. Order No.",
+          '',
+          ProdOrderLine."Line No.",
+          0,
+          ProdOrderLine."Variant Code",
+          ProdOrderLine."Location Code",
+          ProdOrderLine."Qty. per Unit of Measure");
+
+        TrackingSpecification."Lot No." := LotNo;
+
+        ReserveLengthFromTrackingSpecification(Length, TrackingSpecification, Length.GetLengthActualInBaseUnits());
+
+    end;
+
     procedure ReserveLengthFromTrackingSpecification(
         var Length: Record "I4C Lengths";
         var TrackingSpecification: Record "Tracking Specification";
@@ -111,7 +136,7 @@ codeunit 50114 "I4C Length Reservation"
         ReservMgt.CreateReservation(
           ReservEntry.Description, 0D, 0, QtyToReserveBase, TrackingSpecification);
 
-        UpdateLengthWithReservation(Length, TrackingSpecification."Lot No.");
+        UpdateLengthWithReservation(Length, TrackingSpecification."Lot No.", TrackingSpecification."Source Type");
 
         SynchronizeLinkedSources(Length, '');
     end;
@@ -142,7 +167,8 @@ codeunit 50114 "I4C Length Reservation"
 
     local procedure UpdateLengthWithReservation(
         var Length: Record "I4C Lengths";
-        LotNo: Code[50])
+        LotNo: Code[50];
+        SourceType: Integer)
     var
         ReservEntry: Record "Reservation Entry";
     begin
@@ -151,10 +177,22 @@ codeunit 50114 "I4C Length Reservation"
         Length."Lot No." := LotNo;
         Length.Validate("Length Actual", abs(ReservEntry.Quantity));
         Length."Reservation Entry No" := ReservEntry."Entry No.";
-        Length."Status Issue" := "I4C Length Status Issue"::Reserved;
+        Length."Status Issue" := GetStatusIssue(SourceType);
         Length."Is Cutting Required" := Length.IsCuttingRequired();
 
         Length.Modify(true);
+    end;
+
+    local procedure GetStatusIssue(SourceType: Integer): Enum "I4C Length Status Issue"
+    begin
+        case SourceType of
+            Database::"Prod. Order Line":
+                exit("I4C Length Status Issue"::ReservedOrdered);
+            Database::"Assembly Header":
+                exit("I4C Length Status Issue"::ReservedOrdered);
+        end;
+
+        exit("I4C Length Status Issue"::ReservedPhysical);
     end;
 
     procedure SynchronizeLinkedSources(
@@ -194,6 +232,7 @@ codeunit 50114 "I4C Length Reservation"
 
             if ReservEntry.Get(ReservEntry."Entry No.", not ReservEntry.Positive) then
                 ReservEngineMgt.CloseSurplusTrackingEntry(ReservEntry);
+
 
             Length."Lot No." := '';
             Length."Reservation Entry No" := 0;

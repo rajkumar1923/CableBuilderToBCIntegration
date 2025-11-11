@@ -243,20 +243,31 @@ page 50120 "I4C Length Reservation"
                 trigger OnAction()
                 var
                     Lengths: Record "I4C Lengths";
-                    CuttingOrderProcess: Codeunit "I4C Len Cutting Order Process";
+                    CuttingUsingAssembly: Codeunit "I4C Len Cutting Order Process";
                     Builder: Codeunit "I4C Len Cutting Buffer Builder";
-                    LengthUpdateHandler: Codeunit "I4C Length Update Handler";
+                    CableParam: Record "I4C Cable Parameters";
+                    CuttingUsingProd: Codeunit "I4C Cutting Using Prod";
                 begin
+                    CableParam := CableParam.GetCompanyRecord();
+
                     createSession();
-
                     CurrPage.SetSelectionFilter(Lengths);
-
                     if Lengths.FindSet(true) then begin
-                        Builder.BuildForContext(SessionId, SourceType, SystemId);
+                        Builder.BuildForContextForSelectedLengths(SessionId, SourceType, SystemId, Lengths);
 
-                        CuttingOrderProcess.ProcessCuttingOrders(SessionId, Lengths);
-
+                        case
+                            CableParam."Cutting order creation" of
+                            "I4C Cutting order creation"::"Production Orders":
+                                begin
+                                    CuttingUsingProd.ProcessCuttingOrders(SessionId);
+                                end;
+                            "I4C Cutting order creation"::"Assembly Orders":
+                                begin
+                                    CuttingUsingAssembly.ProcessCuttingOrders(SessionId, Lengths);
+                                end;
+                        end;
                     end;
+
                 end;
             }
         }

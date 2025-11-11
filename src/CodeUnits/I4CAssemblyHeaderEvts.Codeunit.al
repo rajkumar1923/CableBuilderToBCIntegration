@@ -15,9 +15,11 @@ codeunit 50125 "I4C Assembly Header Evts"
                 RecRef.GetTable(Rec);
                 LengthHandler.InsertOrUpdateLengthLine(RecRef);
 
-                Rec."I4C Length" := 0;
-                Rec."I4C Num Of Lengths" := 0;
-                Rec.Modify(false);
+                if (Rec."I4C Num Of Lengths" <> 0) and (Rec."I4C Length" <> 0) then begin
+                    Rec."I4C Length" := 0;
+                    Rec."I4C Num Of Lengths" := 0;
+                    Rec.Modify(false);
+                end;
             end;
         end;
     end;
@@ -38,8 +40,10 @@ codeunit 50125 "I4C Assembly Header Evts"
                 RecRef.GetTable(Rec);
                 LengthHandler.InsertOrUpdateLengthLine(RecRef);
 
-                Rec."I4C Length" := 0;
-                Rec."I4C Num Of Lengths" := 0;
+                if (Rec."I4C Num Of Lengths" <> 0) and (Rec."I4C Length" <> 0) then begin
+                    Rec."I4C Length" := 0;
+                    Rec."I4C Num Of Lengths" := 0;
+                end;
             end;
         end;
     end;
