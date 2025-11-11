@@ -407,10 +407,14 @@ table 50111 "I4C Lengths"
     begin
 
         case "Status Issue" of
-            "Status Issue"::Reserved:
-                StatusStyleText := 'Favorable';
             "Status Issue"::Open:
                 StatusStyleText := '';
+            "Status Issue"::ReservedOrdered:
+                StatusStyleText := 'Strong';
+            "Status Issue"::ReservedPhysical:
+                StatusStyleText := 'Favorable';
+            "Status Issue"::Shipped:
+                StatusStyleText := 'Favorable';
         end;
     end;
 

@@ -3,6 +3,31 @@
   <file datatype="xml" source-language="en-US" target-language="en-US" original="CableERP">
     <body>
       <group id="body">
+        <trans-unit id="Table 252917431 - NamedType 3417736703" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No Records found in cable parameters table</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - NamedType RecordsNotFound</note>
+        </trans-unit>
+        <trans-unit id="Table 252917431 - Field 3707314200 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Cutting Item No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 252917431 - Field 1528287107 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This field provides flexibility for the user to determine how the cutting order should be created.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Cutting order creation - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Table 252917431 - Field 1528287107 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cutting Options</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Cutting order creation - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 252917431 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Entry No. - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 2342593506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Length Cutting Input Len</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -328,6 +353,21 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Table Context - Field Table No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 781091457 - NamedType 960188533" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cutting order created successfully</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Cutting Using Prod - NamedType CuttingOrderCreatedMessage</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 781091457 - NamedType 2105185972" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cutting template item %1 is empty or not found.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Cutting Using Prod - NamedType CuttingTemplateItemNotFound</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 781091457 - NamedType 615713331" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No output lengths found for session %1.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Cutting Using Prod - NamedType NoOutputLengthsError</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2680912830 - NamedType 834832819" size-unit="char" translate="yes" xml:space="preserve">
           <source>Cutting order created successfully %1</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -367,6 +407,21 @@
           <source>Add Draft</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Allocations Subpage - Action AddDraft - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 252917431 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cable parameters</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Cable Parameters - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 252917431 - NamedType 3595918980" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Fields will be added soon</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Cable Parameters - NamedType NoteTxt</note>
+        </trans-unit>
+        <trans-unit id="Page 252917431 - Control 2066269369 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cutting management</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Cable Parameters - Control ContentCutting - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 1139067359 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Edit Lengths</source>
@@ -1188,6 +1243,21 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Transfer Line Ext - Field I4C Num Of Lengths - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Enum 2021025513 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cutting order creation</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Cutting order creation - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2021025513 - EnumValue 1119230149 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Assembly orders</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Cutting order creation - EnumValue Assembly Orders - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 2021025513 - EnumValue 2326345770 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Production orders</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Cutting order creation - EnumValue Production Orders - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Enum 1746549345 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Length Status Issue</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -1198,15 +1268,15 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue Open - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Enum 1746549345 - EnumValue 2372071504 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reserved</source>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue Reserved - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Enum 1746549345 - EnumValue 458406725 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Enum 1746549345 - EnumValue 1434025581 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reserved Ordered</source>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue Reserved Ordered - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue ReservedOrdered - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1746549345 - EnumValue 4284425571 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>ReservedPhysical</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue ReservedPhysical - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 1746549345 - EnumValue 1090071933 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Shipped</source>
