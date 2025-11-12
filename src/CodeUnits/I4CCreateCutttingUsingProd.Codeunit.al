@@ -143,8 +143,8 @@ codeunit 50149 "I4C Cutting Using Prod"
 
                     ProdOrderLine."Line No." := 10000;
                     ProdOrderLine.Validate(Status, ProdOrder.Status);
-                    ProdOrderLine.Validate("Item No.", ProdOrder."Source No.");
                     ProdOrderLine.Validate("Prod. Order No.", ProdOrder."No.");
+                    ProdOrderLine.Validate("Item No.", ProdOrder."Source No.");
                     ProdOrderLine.Validate("Location Code", OutputLen."Location Code");
                     ProdOrderLine.Validate("Routing No.", ProdOrder."Routing No.");
 
