@@ -6,6 +6,8 @@ page 50147 "I4C Cable Parameters"
     UsageCategory = Administration;
     ApplicationArea = All;
     DataCaptionExpression = 'Cable Parameters';
+    InsertAllowed = false;
+    DeleteAllowed = false;
 
 
     layout
@@ -41,6 +43,14 @@ page 50147 "I4C Cable Parameters"
             // }
         }
     }
+
+    trigger OnOpenPage()
+    var
+        Setup: Record "I4C Cable Parameters";
+    begin
+        Rec := Rec.GetOrCreate();
+        CurrPage.Editable(true);
+    end;
 
     var
         NoteTxt: Label 'Fields will be added soon';
