@@ -24,10 +24,6 @@ codeunit 50146 "I4C Transfer Line-Reserve Evts"
 
                 if Lengths."Is Cutting Required" then
                     Error('Please perform cutting for lot %1 before shipping.', Lengths."Lot No.");
-
-                Lengths."Status Issue" := Lengths."Status Issue"::Shipped;
-                lengths.Post := false;
-                Lengths.Modify(false);
             end
             else begin
                 IsHandled := true;
@@ -43,8 +39,6 @@ codeunit 50146 "I4C Transfer Line-Reserve Evts"
                     if Lengths."Is Cutting Required" then
                         Error('Please perform cutting for lot %1 before shipping.', Lengths."Lot No.");
 
-                    Lengths."Status Issue" := Lengths."Status Issue"::Sold;
-                    Lengths.Modify(false);
                 end
                 else begin
                     IsHandled := true;

@@ -10,7 +10,7 @@ enum 50101 "I4C Length Status Issue"
 
     value(1; ReservedPhysical)
     {
-        Caption = 'ReservedPhysical';
+        Caption = 'Reserved Physical';
     }
 
     value(2; ReservedOrdered)
