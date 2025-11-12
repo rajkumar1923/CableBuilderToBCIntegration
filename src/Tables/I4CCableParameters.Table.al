@@ -41,13 +41,13 @@ table 50110 "I4C Cable Parameters"
 
     procedure GetOrCreate(): Record "I4C Cable Parameters"
     var
-        T: Record "I4C Cable Parameters";
+        CableParamRec: Record "I4C Cable Parameters";
     begin
-        if not T.FindFirst() then begin
-            T.Init();
-            T.Insert(true); // allowed from code even if page blocks user insert
+        if not CableParamRec.FindFirst() then begin
+            CableParamRec.Init();
+            CableParamRec.Insert(true); // allowed from code even if page blocks user insert
         end;
-        exit(T);
+        exit(CableParamRec);
     end;
 
     var
