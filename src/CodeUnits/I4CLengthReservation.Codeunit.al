@@ -138,7 +138,9 @@ codeunit 50114 "I4C Length Reservation"
 
         UpdateLengthWithReservation(Length, TrackingSpecification."Lot No.", TrackingSpecification."Source Type");
 
-        SynchronizeLinkedSources(Length, '');
+        if Length."Source Type" = Database::"Transfer Line" then begin
+            SynchronizeLinkedSources(Length, '');
+        end;
     end;
 
     local procedure CalculateQuantityToAssign(
