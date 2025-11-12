@@ -1274,7 +1274,7 @@
           <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue ReservedOrdered - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 1746549345 - EnumValue 4284425571 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>ReservedPhysical</source>
+          <source>Reserved Physical</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue ReservedPhysical - Property Caption</note>
         </trans-unit>

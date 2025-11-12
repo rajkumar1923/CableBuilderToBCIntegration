@@ -30,54 +30,6 @@ codeunit 50145 "I4C Purch Post Evts"
         end;
     end;
 
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Purch.-Post", 'OnBeforeInsertRcptEntryRelation', '', true, false)]
-    local procedure OnBeforeInsertRcptEntryRelation_UpdateLengths(PurchaseLine: Record "Purchase Line"; var PurchRcptLine: Record "Purch. Rcpt. Line"; var TempHandlingSpecification: Record "Tracking Specification" temporary; TempTrackingSpecificationInv: Record "Tracking Specification" temporary; ItemLedgShptEntryNo: Integer; var Result: Integer; var IsHandled: Boolean)
-    var
-        Lengths: Record "I4C Lengths";
-        FilterText: Text;
-        First: Boolean;
-    begin
-        if IsHandled then
-            exit;
-
-        if (not TempHandlingSpecification.FindFirst()) or (PurchaseLine.IsTemporary) or (PurchaseLine."Qty. to Receive" = 0) then
-            exit;
-
-        IsLengthItem := PurchaseLine.GetItem()."I4C Is Length Item";
-
-        if IsLengthItem then begin
-            FilterText := '';
-            First := true;
-            Lengths.SetRange("Source Type", Database::"Purchase Line");
-            Lengths.SetRange("Source SystemId", PurchaseLine.SystemId);
-            Lengths.SetRange("Post", true);
-
-            if TempHandlingSpecification.FindSet() then begin
-                repeat
-                    if TempHandlingSpecification."Lot No." <> '' then begin
-                        if not First then
-                            FilterText += '|';
-                        FilterText += Format(TempHandlingSpecification."Lot No.");
-                        First := false;
-                    end;
-                until TempHandlingSpecification.Next() = 0;
-            end;
-
-            if FilterText <> '' then
-                Lengths.SetFilter("Lot No.", FilterText)
-            else
-                Lengths.SetRange("Lot No.", '');
-
-            if Lengths.FindSet() then begin
-                repeat
-                    Lengths."Status Receipt" := "I4C Length Status Receipt"::Received;
-                    Lengths.Modify(false);
-                until Lengths.Next() = 0;
-            end;
-        end;
-
-    end;
-
     var
         IsLengthItem: Boolean;
 }
