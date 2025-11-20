@@ -43,4 +43,15 @@ codeunit 50118 "I4C Prod Order Line Evts"
             end;
         end;
     end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Prod. Order Line", 'OnBeforeDeleteEvent', '', true, false)]
+    local procedure OnBeforeDeleteEvent(var Rec: Record "Prod. Order Line"; RunTrigger: Boolean)
+    var
+        Allocations: Record "I4C Prod Components Allocation";
+    begin
+        Allocations.SetRange("Prod. Order No.", Rec."Prod. Order No.");
+        Allocations.SetRange("Prod. Order Line No.", Rec."Line No.");
+
+        Allocations.DeleteAll();
+    end;
 }

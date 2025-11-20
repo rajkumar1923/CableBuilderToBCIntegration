@@ -56,7 +56,7 @@ page 50100 "I4C Length View"
                 field("Is Cutting Required"; Rec."Is Cutting Required")
                 {
                     ApplicationArea = All;
-                    Visible = IsIssue;
+                    Visible = IsIssue and not IsSalesQuote;
                 }
 
                 //Fields Visibility as false
@@ -156,7 +156,7 @@ page 50100 "I4C Length View"
                         if SelectedLengths.FindSet(true) then
                             repeat
                                 if not SelectedLengths.IsIssue()
-                                or (SelectedLengths."Status Issue" = SelectedLengths."Status Issue"::Open) then begin
+                                or (SelectedLengths.IsLengthEditable()) then begin
 
                                     if ShouldUpdateLength then begin
                                         SelectedLengths.Validate("Length In order Unit", NewLength);
@@ -195,11 +195,13 @@ page 50100 "I4C Length View"
         statusStyle := Rec.GetIssueStatusStyleText();
         IsIssue := Rec.IsIssue();
         IsTransfer := Rec.IsTransfer();
+        IsSalesQuote := Rec.IsSalesQuote();
     end;
 
     var
         StatusStyle: Text;
         IsIssue: Boolean;
         IsTransfer: Boolean;
+        IsSalesQuote: Boolean;
 
 }

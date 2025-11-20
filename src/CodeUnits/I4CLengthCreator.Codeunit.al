@@ -36,24 +36,32 @@ codeunit 50111 "I4C Length Creator"
     /// </summary>
     local procedure HandleSalesLine(RecRef: RecordRef)
     var
-        salesLine: Record "Sales Line";
+        SalesLine: Record "Sales Line";
+        StatusIssue: Enum "I4C Length Status Issue";
     begin
-        RecRef.SetTable(salesLine);
+        RecRef.SetTable(SalesLine);
 
-        if ((0 < salesLine."I4C Num Of Lengths")
-        and (0 <> salesLine."I4C Length")) then begin
+        if SalesLine."Document Type" = SalesLine."Document Type"::Quote then
+            StatusIssue := "I4C Length Status Issue"::QuotationIssue
+        else
+            StatusIssue := "I4C Length Status Issue"::Open;
+
+        if ((0 < SalesLine."I4C Num Of Lengths")
+        and (0 <> SalesLine."I4C Length")) then begin
             InsertLength(
-                        salesLine.SystemId,
+                        SalesLine.SystemId,
                         Database::"Sales Line",
-                        salesLine."Document Type".AsInteger(),
-                        salesLine."Document No.",
-                        salesLine."Line No.",
-                        salesLine."No.",
-                        salesLine."I4C Num Of Lengths",
-                        salesLine."I4C Length",
+                        SalesLine."Document Type".AsInteger(),
+                        SalesLine."Document No.",
+                        SalesLine."Line No.",
+                        SalesLine."No.",
+                        SalesLine."I4C Num Of Lengths",
+                        SalesLine."I4C Length",
                         false,
                         '',
-                        0);
+                        0,
+                        StatusIssue,
+                        "I4C Length Status Receipt"::Open);
         end;
     end;
 
@@ -178,6 +186,7 @@ codeunit 50111 "I4C Length Creator"
         LotIdGenerator: Codeunit "I4C Lot No Creator For Lengths";
         Item: Record Item;
         NoSeries: Codeunit "No. Series";
+        SalesDocType: Enum "Sales Document Type";
     begin
         // if Lengths.Get(SourceType, SystemId) then
         //     Lengths.Delete();
@@ -201,6 +210,80 @@ codeunit 50111 "I4C Length Creator"
             Lengths."Status Issue" := Lengths."Status Issue"::Open;
             Lengths."Source Prod. Order Line" := SourceProdOrderLine;
             Lengths."Source Batch Name" := SourceBatchName;
+            Lengths."Post" := true;
+
+            if (ShouldAssignLotNo) then begin
+                Item.Get(ItemNo);
+
+                Lengths."Lot No." := NoSeries.GetNextNo(Item."Lot Nos.");
+                LotIdGenerator.CreateTrackingLinesForLength(Lengths);
+            end;
+
+            // case SourceType of
+            //     Database::"Sales Line":
+            //         begin
+            //             if SourceType = SalesDocType::Quote.AsInteger() then
+            //                 Lengths."Status Issue" := "I4C Length Status Issue"::QuotationIssue
+            //             else
+            //                 Lengths."Status Issue" := "I4C Length Status Issue"::Open;
+            //         end;
+            //     else
+            //         // Existing logic for Prod. Order, Purchase, etc.
+            //         Lengths."Status Issue" := "I4C Length Status Issue"::Open;
+            // end;
+
+
+            Lengths.Insert(true);
+
+            NumOfLength := NumOfLength - 1;
+        end;
+
+    end;
+
+    local procedure InsertLength(
+        SystemId: Guid;
+        SourceType: Integer;
+        SourceSubType: Option;
+        DocumentNo: Code[20];
+        SourceRefNo: Integer;
+        ItemNo: Code[20];
+        NumOfLength: Integer;
+        Length: Decimal;
+        ShouldAssignLotNo: Boolean;
+        SourceBatchName: Code[10];
+        SourceProdOrderLine: Integer;
+        LengthStatusIssue: Enum "I4C Length Status Issue";
+        LengthStatusReceipt: Enum "I4C Length Status Receipt")
+    var
+        Lengths: Record "I4C Lengths";
+        LotIdGenerator: Codeunit "I4C Lot No Creator For Lengths";
+        Item: Record Item;
+        NoSeries: Codeunit "No. Series";
+    begin
+        // if Lengths.Get(SourceType, SystemId) then
+        //     Lengths.Delete();
+
+        while (NumOfLength > 0) do begin
+
+            Lengths.Init();
+
+            Lengths."Entry No." := 0;
+            Lengths."Source Type" := SourceType;
+            Lengths."Source SystemId" := SystemId;
+            Lengths."Source Subtype" := SourceSubType;
+            Lengths."Source ID" := DocumentNo;
+            Lengths."Source Ref. No." := SourceRefNo;
+            Lengths."Length In order Unit" := Length;
+            Lengths.Validate("Length Actual", Length);
+            Lengths."Item No." := ItemNo;
+            Lengths."Tolerance Type" := "I4C Tolerance Type"::Exact;
+            Lengths."Under Delivery" := 0;
+            Lengths."Over Delivery" := 0;
+            Lengths."Status Issue" := Lengths."Status Issue"::Open;
+            Lengths."Source Prod. Order Line" := SourceProdOrderLine;
+            Lengths."Source Batch Name" := SourceBatchName;
+            lengths."Status Issue" := LengthStatusIssue;
+            lengths."Status Receipt" := LengthStatusReceipt;
             Lengths."Post" := true;
 
             if (ShouldAssignLotNo) then begin

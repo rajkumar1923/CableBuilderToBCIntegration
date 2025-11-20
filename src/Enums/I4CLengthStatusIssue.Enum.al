@@ -26,4 +26,8 @@ enum 50101 "I4C Length Status Issue"
     {
         Caption = 'Sold';
     }
+    value(5; QuotationIssue)
+    {
+        Caption = 'Quotation issue';
+    }
 }

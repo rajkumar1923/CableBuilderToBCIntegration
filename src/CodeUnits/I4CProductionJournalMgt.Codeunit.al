@@ -41,10 +41,15 @@ codeunit 50101 I4CProductionJournalMgt
                             if Lengths.Get(TempLengths."Entry No.") then begin
                                 Lengths."Post" := TempLengths."Post";
                                 if Lengths.Post
-                                and (Lengths."Status Receipt" = Lengths."Status Receipt"::Open)
-                                and (Lengths."Length Actual" <> TempLengths."Length Actual") then begin
-                                    Lengths."Length Actual" := TempLengths."Length Actual";
-                                    Lengths."Length In order Unit" := TempLengths."Length In order Unit";
+                                then begin
+                                    if (Lengths."Status Receipt" = Lengths."Status Receipt"::Open)
+                                    and (Lengths."Length Actual" <> TempLengths."Length Actual") then begin
+                                        Lengths."Length Actual" := TempLengths."Length Actual";
+                                        Lengths."Length In order Unit" := TempLengths."Length In order Unit";
+                                    end;
+
+                                    if (Lengths."Is Start Length" <> TempLengths."Is Start Length") then
+                                        Lengths."Is Start Length" := TempLengths."Is Start Length";
                                 end;
                                 Lengths.Modify(true);
                             end
@@ -76,7 +81,9 @@ codeunit 50101 I4CProductionJournalMgt
                     MfgCostCalcMgt.CalcQtyAdjdForRoutingScrap(
                         ProdOrderLine.I4CCalcBaseQty(Lengths.GetTotalOpenQtyForPostingFromTypeAndSystemId(Database::"Prod. Order Line", ProdOrderLine.SystemId), 'Length Actual', 'Length Actual(Base)'),
                         ProdOrderRoutingLine."Scrap Factor % (Accumulated)",
-                        ProdOrderRoutingLine."Fixed Scrap Qty. (Accum.)");
+                        0);
+
+            QtyToPost += getCountOfStatLengthsForPosting(ProdOrderLine) * ProdOrderRoutingLine."Fixed Scrap Qty. (Accum.)";
 
             QtyToPost := QtyToPost / ProdOrderLine."Qty. per Unit of Measure";
         end
@@ -127,7 +134,7 @@ codeunit 50101 I4CProductionJournalMgt
 
                     if (Lengths.Post)
                     and (Lengths."Status Receipt" = Lengths."Status Receipt"::Open) then
-                        AllocatedQty += Lengths.GetQtyNeededInBaseUnits(ProdOrderComponent);
+                        AllocatedQty += Lengths.GetQtyNeededInBaseUnits(ProdOrderComponent, Lengths."Is Start Length");
                 until Allocation.Next() = 0;
 
                 if AllocatedQty > 0 then begin
@@ -174,6 +181,7 @@ codeunit 50101 I4CProductionJournalMgt
         ProdOrderLine: Record "Prod. Order Line";
         QtyNeeded: Decimal;
         UOMMgt: Codeunit "Unit of Measure Management";
+        ProdOrderRtngLine: Record "Prod. Order Routing Line";
     begin
         if (ProdOrderLine.Get(ProdOrderLine.Status::Released, ProdOrderComp."Prod. Order No.", ProdOrderComp."Prod. Order Line No.")) then begin
 
@@ -191,5 +199,20 @@ codeunit 50101 I4CProductionJournalMgt
                     ItemJnlLine.Validate(Quantity, Round(QtyNeeded, UOMMgt.QtyRndPrecision()));
             IsHandled := true;
         end;
+    end;
+
+    procedure getCountOfStatLengthsForPosting(
+        var Rec: Record "Prod. Order Line"
+    ): Integer
+    var
+        Lengths: Record "I4C Lengths";
+    begin
+        Lengths.SetRange("Source Type", Database::"Prod. Order Line");
+        Lengths.SetRange("Source SystemId", Rec.SystemId);
+        Lengths.SetRange("Is Start Length", true);
+        Lengths.SETFILTER("Status Receipt", '<>%1', Lengths."Status Receipt"::Received);
+        Lengths.SetRange(Post, true);
+
+        exit(Lengths.Count());
     end;
 }

@@ -93,7 +93,7 @@ table 50114 "I4C Prod Components Allocation"
                             "Prod. Order Component No.")
                     then begin
             if Length.Get("Length Entry No.") then
-                exit(Length.GetQtyNeededInBaseUnits(ProdOrderComponent));
+                exit(Length.GetQtyNeededInBaseUnits(ProdOrderComponent, false));
         end;
 
         exit(0);
