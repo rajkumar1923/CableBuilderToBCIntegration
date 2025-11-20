@@ -57,6 +57,12 @@ page 50140 "I4C Select Lengths"
                     Visible = IsIssue;
                     Editable = false;
                 }
+
+                field("Start Length"; Rec."Is Start Length")
+                {
+                    ApplicationArea = All;
+                    Visible = IsProduction;
+                }
             }
         }
     }
@@ -151,6 +157,7 @@ page 50140 "I4C Select Lengths"
     begin
         IsIssue := Rec.IsIssue();
         IsRecipt := Rec.IsReciept();
+        IsProduction := Rec.IsProduction();
         ShowEditLengths := CanShowEditLengths();
     end;
 
@@ -169,5 +176,6 @@ page 50140 "I4C Select Lengths"
     var
         IsIssue: Boolean;
         IsRecipt: Boolean;
+        IsProduction: Boolean;
         ShowEditLengths: Boolean;
 }

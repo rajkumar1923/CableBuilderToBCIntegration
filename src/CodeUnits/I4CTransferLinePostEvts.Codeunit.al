@@ -14,21 +14,23 @@ codeunit 50147 "I4C TransferOrder-Post Receipt"
         Lengths.SetRange("Post", true);
 
         if Lengths.FindSet() then begin
-            TransferReceiveReserveEntry.Reset();
-            TransferReceiveReserveEntry.SetRange("Source Type", Database::"Transfer Line");
-            TransferReceiveReserveEntry.SetRange("Source ID", TransferLine."Document No.");
-            TransferReceiveReserveEntry.SetRange("Source Prod. Order Line", TransferLine."Line No.");
-            TransferReceiveReserveEntry.SetRange("Source Subtype", "Transfer Direction"::Inbound);
-            TransferReceiveReserveEntry.SetRange("Lot No.", Lengths."Lot No.");
+            repeat
+                TransferReceiveReserveEntry.Reset();
+                TransferReceiveReserveEntry.SetRange("Source Type", Database::"Transfer Line");
+                TransferReceiveReserveEntry.SetRange("Source ID", TransferLine."Document No.");
+                TransferReceiveReserveEntry.SetRange("Source Prod. Order Line", TransferLine."Line No.");
+                TransferReceiveReserveEntry.SetRange("Source Subtype", "Transfer Direction"::Inbound);
+                TransferReceiveReserveEntry.SetRange("Lot No.", Lengths."Lot No.");
 
-            if TransferReceiveReserveEntry.FindSet() then begin
-                repeat
-                    if not First then
-                        FilterText += '|';
-                    FilterText += Format(TransferReceiveReserveEntry."Source Ref. No.");
-                    First := false;
-                until TransferReceiveReserveEntry.Next() = 0;
-            end;
+                if TransferReceiveReserveEntry.FindSet() then begin
+                    repeat
+                        if not First then
+                            FilterText += '|';
+                        FilterText += Format(TransferReceiveReserveEntry."Source Ref. No.");
+                        First := false;
+                    until TransferReceiveReserveEntry.Next() = 0;
+                end;
+            until Lengths.Next() = 0;
         end;
 
         TransferLine2.SetFilter("Line No.", FilterText);

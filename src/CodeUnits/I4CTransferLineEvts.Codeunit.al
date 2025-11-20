@@ -42,6 +42,9 @@ codeunit 50126 "I4C Transfer Line Evts"
                 Rec."I4C Num Of Lengths" := 0;
             end;
         end;
+
+        if Rec.Quantity <> xRec.Quantity then
+            Rec.UpdateWithWarehouseShipReceive();
     end;
 
     [EventSubscriber(ObjectType::table, database::"Transfer Line", 'OnAfterUpdateWithWarehouseShipReceive', '', true, false)]

@@ -117,9 +117,9 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
             ItemLedgerEntry."Document Type"::"Transfer Shipment":
                 begin
                     Lengths.SetRange("Source Type", Database::"Transfer Line");
-                    Lengths.SetRange("Source Ref. No.", ItemJournalLine."Order Line No.");
-                    Lengths.SetRange("Source ID", ItemJournalLine."Order No.");
-                    Lengths.SetRange("Lot No.", ItemJournalLine."Lot No.");
+                    Lengths.SetRange("Source Ref. No.", ItemLedgerEntry."Order Line No.");
+                    Lengths.SetRange("Source ID", ItemLedgerEntry."Order No.");
+                    Lengths.SetRange("Lot No.", ItemLedgerEntry."Lot No.");
 
                     if Lengths.FindSet() then
                         repeat

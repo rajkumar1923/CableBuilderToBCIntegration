@@ -178,6 +178,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - Field Is Cutting Required - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 3078306611 - Field 699195634 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Is Start Length?</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - Field Is Start Length - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3078306611 - Field 568743302 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item No.</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -963,6 +968,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Select Lengths - Action UnselectAll - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 1940047850 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Length Summary</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SLSQuoteLenSummary Factbox - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Page 981011053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Length Summary</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -1082,6 +1092,16 @@
           <source>Lengths</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension I4C SalesOrderSubForm Ext - Action I4CViewLengths - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2751170738 - Action 843876184 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 416138076">
+          <source>Opens the form to view or manage length details of selected line.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension I4C SalesQuoateSubForm Ext - Action I4CViewLengths - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="PageExtension 2751170738 - Action 843876184 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 416138076">
+          <source>Lengths</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">PageExtension I4C SalesQuoateSubForm Ext - Action I4CViewLengths - Property Caption</note>
         </trans-unit>
         <trans-unit id="PageExtension 227976860 - Action 3102841185 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Page 225830225">
           <source>Process the cutting for selected lengths by posting Reclassification journal.</source>
@@ -1267,6 +1287,11 @@
           <source>Open</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue Open - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Enum 1746549345 - EnumValue 1484469749 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quotation issue</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Enum I4C Length Status Issue - EnumValue QuotationIssue - Property Caption</note>
         </trans-unit>
         <trans-unit id="Enum 1746549345 - EnumValue 1434025581 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reserved Ordered</source>

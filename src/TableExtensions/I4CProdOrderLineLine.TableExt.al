@@ -69,7 +69,7 @@ tableextension 50103 "I4C Prod. Order Line Ext" extends "Prod. Order Line"
 
         if Lengths.FindSet() then begin
             repeat
-                QtyNeeded += Lengths.GetQtyNeeded(ProdOrderComp);
+                QtyNeeded += Lengths.GetQtyNeeded(ProdOrderComp, Lengths."Is Start Length");
             until Lengths.Next() = 0;
         end;
 

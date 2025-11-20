@@ -297,8 +297,14 @@ codeunit 50149 "I4C Cutting Using Prod"
     local procedure CreateAllocationForProdOrderLine(var ProdOrderLine: Record "Prod. Order Line")
     var
         AllocMgt: Codeunit "I4C Prod. Comp. Allocation Mgt";
+        Lengths: Record "I4C Lengths";
     begin
-        AllocMgt.ProcessAllocationForProdOrderLine(ProdOrderLine);
+        Lengths.Reset();
+        Lengths.SetRange("Source Type", Database::"Prod. Order Line");
+        Lengths.SetRange("Source SystemId", ProdOrderLine.SystemId);
+        Lengths.Findset();
+
+        AllocMgt.ProcessAllocationForProdOrderLine(ProdOrderLine, Lengths);
     end;
 
     local procedure UpdateLotNoForProdOrderLineLength(OutputLen: Record "I4C Len Cutting Output Len"; ProdOrderLine: Record "Prod. Order Line")

@@ -2,7 +2,9 @@ codeunit 50123 "I4C Prod. Comp. Allocation Mgt"
 {
     Subtype = Normal;
 
-    procedure ProcessAllocationForProdOrderLine(ProdOrderLine: Record "Prod. Order Line")
+    procedure ProcessAllocationForProdOrderLine(
+        ProdOrderLine: Record "Prod. Order Line";
+        var Lengths: Record "I4C Lengths")
     var
         ProdOrderComp: Record "Prod. Order Component";
     begin
@@ -12,7 +14,7 @@ codeunit 50123 "I4C Prod. Comp. Allocation Mgt"
         ProdOrderComp.SetRange("Status", ProdOrderLine.Status);
         if ProdOrderComp.FindSet(false) then
             repeat
-                AllocateFromReservationsForComponent(ProdOrderComp, ProdOrderLine);
+                AllocateFromReservationsForComponent(ProdOrderComp, ProdOrderLine, Lengths);
             until ProdOrderComp.Next() = 0;
 
     end;
@@ -26,10 +28,10 @@ codeunit 50123 "I4C Prod. Comp. Allocation Mgt"
 
     procedure AllocateFromReservationsForComponent(
         ProdOrderComponent: Record "Prod. Order Component";
-        POLine: Record "Prod. Order Line"
+        POLine: Record "Prod. Order Line";
+        var Lengths: Record "I4C Lengths"
     ): Integer
     var
-        Length: Record "I4C Lengths";
         LotAvail: Dictionary of [Code[50], Decimal]; // Lot No. -> Available(Base)
         CreatedCount: Integer;
         TotalLenBase: Decimal;
@@ -44,7 +46,6 @@ codeunit 50123 "I4C Prod. Comp. Allocation Mgt"
         BestLot: Code[50];
         Found: Boolean;
     begin
-
         // Build per-Lot availability from existing demand reservations minus our confirmed allocations
         LotAvail := BuildLotAvailability(ProdOrderComponent);
 
@@ -56,55 +57,49 @@ codeunit 50123 "I4C Prod. Comp. Allocation Mgt"
         if TotalLenBase = 0 then
             exit(0);
 
-        // Iterate lengths in stable order
-        Length.Reset();
-        Length.SetRange("Source Type", Database::"Prod. Order Line");
-        Length.SetRange("Source SystemId", POLine.SystemId);
-        Length.SetCurrentKey("Entry No.");
-        if Length.FindSet(false) then
-            repeat
-                NeededForLen := Length.GetQtyNeededInBaseUnits(ProdOrderComponent);
-                AlreadyAllocatedOnLen := GetAllocatedFor(ProdOrderComponent, Length."Entry No.");
-                RemainingToAllocate := NeededForLen - AlreadyAllocatedOnLen;
+        repeat
+            NeededForLen := Lengths.GetQtyNeededInBaseUnits(ProdOrderComponent, false);
+            AlreadyAllocatedOnLen := GetAllocatedFor(ProdOrderComponent, Lengths."Entry No.");
+            RemainingToAllocate := NeededForLen - AlreadyAllocatedOnLen;
 
-                if RemainingToAllocate <= 0 then
-                    continue;
+            if RemainingToAllocate <= 0 then
+                continue;
 
-                // A) If this length already has an existing lot, only top-up from the SAME lot
-                ExistingLot := GetExistingLotForLength(ProdOrderComponent, Length."Entry No.");
-                if ExistingLot <> '' then begin
-                    ExistingLotAvail := GetLotAvail(LotAvail, ExistingLot);
-                    if ExistingLotAvail >= RemainingToAllocate then begin
-                        if UpsertConfirmedAllocationByLot(
-                                ProdOrderComponent,
-                                Length."Entry No.",
-                                ExistingLot,
-                                RemainingToAllocate) > 0
-                        then
-                            CreatedCount += 1;
-
-                        // reduce in-memory availability for subsequent lengths
-                        LotAvail.Set(ExistingLot, ExistingLotAvail - RemainingToAllocate);
-                    end;
-                    // else cannot fully cover from same lot -> skip (no mixing)
-                    continue;
-                end;
-
-                // B) No existing lot for this length: find ONE lot that fully covers the need (best fit)
-                Found := FindBestFitLotToCoverNeed(LotAvail, RemainingToAllocate, BestLot);
-                if Found then begin
+            // A) If this length already has an existing lot, only top-up from the SAME lot
+            ExistingLot := GetExistingLotForLength(ProdOrderComponent, Lengths."Entry No.");
+            if ExistingLot <> '' then begin
+                ExistingLotAvail := GetLotAvail(LotAvail, ExistingLot);
+                if ExistingLotAvail >= RemainingToAllocate then begin
                     if UpsertConfirmedAllocationByLot(
-                            ProdOrderComponent, Length."Entry No.",
-                            BestLot, RemainingToAllocate) > 0
+                            ProdOrderComponent,
+                            Lengths."Entry No.",
+                            ExistingLot,
+                            RemainingToAllocate) > 0
                     then
                         CreatedCount += 1;
 
-                    // reduce availability
-                    LotAvail.Set(BestLot, GetLotAvail(LotAvail, BestLot) - RemainingToAllocate);
+                    // reduce in-memory availability for subsequent lengths
+                    LotAvail.Set(ExistingLot, ExistingLotAvail - RemainingToAllocate);
                 end;
-            // else: no single lot can cover the entire need -> skip
+                // else cannot fully cover from same lot -> skip (no mixing)
+                continue;
+            end;
 
-            until Length.Next() = 0;
+            // B) No existing lot for this length: find ONE lot that fully covers the need (best fit)
+            Found := FindBestFitLotToCoverNeed(LotAvail, RemainingToAllocate, BestLot);
+            if Found then begin
+                if UpsertConfirmedAllocationByLot(
+                        ProdOrderComponent, Lengths."Entry No.",
+                        BestLot, RemainingToAllocate) > 0
+                then
+                    CreatedCount += 1;
+
+                // reduce availability
+                LotAvail.Set(BestLot, GetLotAvail(LotAvail, BestLot) - RemainingToAllocate);
+            end;
+        // else: no single lot can cover the entire need -> skip
+
+        until Lengths.Next() = 0;
 
         exit(CreatedCount);
     end;

@@ -47,12 +47,17 @@ page 50131 "I4C Prod Component Allocation"
                 var
                     LengthEntryNo: Integer;
                     AllocMgt: Codeunit "I4C Prod. Comp. Allocation Mgt";
+                    Lengths: Record "I4C Lengths";
                 begin
+                    CurrPage.Lengths.Page.SetSelectionFilter(Lengths);
+
                     LengthEntryNo := CurrPage.Lengths.PAGE.GetSelectedLengthEntryNo();
                     if LengthEntryNo = 0 then
                         Error('Select a length in the top grid.');
 
-                    AllocMgt.ProcessAllocationForProdOrderLine(Rec);
+                    Lengths.FindSet(true);
+
+                    AllocMgt.ProcessAllocationForProdOrderLine(Rec, Lengths);
 
                     RefreshChildren();
                 end;
@@ -83,8 +88,6 @@ page 50131 "I4C Prod Component Allocation"
             }
         }
     }
-
-
 
     local procedure RefreshChildren()
     begin

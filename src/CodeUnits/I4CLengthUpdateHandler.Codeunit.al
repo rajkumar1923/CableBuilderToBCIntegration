@@ -39,6 +39,8 @@ codeunit 50112 "I4C Length Update Handler"
                         exit;
                     ProdOrderLine.Validate(Quantity, TotalLength);
                     ProdOrderLine.Modify(true);
+
+                    ProdOrderLine.UpdateProdOrderComp(ProdOrderLine."Qty. per Unit of Measure");
                 end;
             Database::"Assembly Header":
                 if AsmHeader.GetBySystemId(LengthRec."Source SystemId") then begin

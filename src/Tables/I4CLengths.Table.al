@@ -175,6 +175,13 @@ table 50111 "I4C Lengths"
             DataClassification = CustomerContent;
             Editable = false;
         }
+
+        field(23; "Is Start Length"; Boolean)
+        {
+            Caption = 'Is Start Length?';
+            DataClassification = CustomerContent;
+            Editable = true;
+        }
     }
 
     keys
@@ -500,6 +507,16 @@ table 50111 "I4C Lengths"
         exit("Source Type" = Database::"Transfer Line");
     end;
 
+    procedure IsSalesQuote(): Boolean
+    begin
+        exit(("Source Type" = Database::"Sales Line") and (Rec."Source Subtype" = "Sales Document Type"::Quote.AsInteger()));
+    end;
+
+    procedure IsProduction(): Boolean
+    begin
+        exit("Source Type" = Database::"Prod. Order Line");
+    end;
+
     procedure GetUnderDeliveryValueInBaseUnits(): Decimal
     begin
         exit(CalcBaseQty(
@@ -613,20 +630,28 @@ table 50111 "I4C Lengths"
         Error(OrderTypeNotSupportedForLenMgmt, "Source Type");
     end;
 
-    procedure GetQtyNeededInBaseUnits(ProdOrderComponent: Record "Prod. Order Component"): Decimal
+    procedure GetQtyNeededInBaseUnits(ProdOrderComponent: Record "Prod. Order Component"; IsStartLength: Boolean): Decimal
     begin
         if not ProdOrderComponent.IsEmpty() then
-            exit(ProdOrderComponent.I4CGetNeededQtyBase(GetLengthActualInBaseUnits()));
+            exit(ProdOrderComponent.I4CGetNeededQtyBase(GetLengthActualInBaseUnits(), IsStartLength));
 
         exit(0);
     end;
 
-    procedure GetQtyNeeded(ProdOrderComponent: Record "Prod. Order Component"): Decimal
+    procedure GetQtyNeeded(
+        ProdOrderComponent: Record "Prod. Order Component";
+        IsStartLength: Boolean): Decimal
     begin
         if not ProdOrderComponent.IsEmpty() then
-            exit(ProdOrderComponent.I4CGetNeededQty(GetLengthActualInBaseUnits()));
+            exit(ProdOrderComponent.I4CGetNeededQty("Length Actual", IsStartLength));
 
         exit(0);
+    end;
+
+    procedure IsLengthEditable(): Boolean
+    begin
+
+        exit(("Status Issue" = "I4C Length Status Issue"::Open) or ("Status Issue" = "I4C Length Status Issue"::QuotationIssue));
     end;
 
     var
