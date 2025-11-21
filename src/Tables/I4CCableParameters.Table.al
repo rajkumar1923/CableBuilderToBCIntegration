@@ -16,11 +16,12 @@ table 50110 "I4C Cable Parameters"
         {
             Caption = 'Item No.';
             TableRelation = Item."No.";
+            ToolTip = 'In this field, the user can select an item from which the template will inherit or default its details.';
         }
         field(12; "Cutting order creation"; Enum "I4C Cutting order creation")
         {
             Caption = 'Cutting Options';
-            ToolTip = 'This field provides flexibility for the user to determine how the cutting order should be created.';
+            ToolTip = 'Cutting Order Creation —  This ''field'' cutting process should be executed: Assembly Order: If selected, the cutting will be carried out through an Assembly Order. When a cutting action is triggered from the Length Reservation or Length Cutting ''page''—whether in a sales order or a transfer order—an Assembly Order will be automatically created. Production Order: If selected, the cutting process will be executed through a Released Production Order. When the cutting is triggered from the Length Reservation or Length Cutting ''page'' in a sales order or transfer order, a Released Production Order will be generated.';
         }
     }
 

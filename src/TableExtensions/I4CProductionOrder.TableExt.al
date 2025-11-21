@@ -36,6 +36,37 @@ tableextension 50104 "I4C Production Order Ext" extends "Production Order"
                 end;
             end;
         }
+        field(50104; "I4C Is Cutting Order"; Boolean)
+        {
+            Caption = 'Is Cutting Order';
+            DataClassification = CustomerContent;
+
+            trigger OnValidate()
+            begin
+
+            end;
+        }
+
+        field(50105; "I4C Reference Type"; Integer)
+        {
+            Caption = 'Reference Type';
+            DataClassification = CustomerContent;
+
+            trigger OnValidate()
+            begin
+
+            end;
+        }
+        field(50106; "I4C Reference Number"; Code[20])
+        {
+            Caption = 'Reference Number';
+            DataClassification = CustomerContent;
+
+            trigger OnValidate()
+            begin
+
+            end;
+        }
     }
 
     keys

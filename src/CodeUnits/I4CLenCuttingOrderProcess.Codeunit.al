@@ -1,6 +1,6 @@
 codeunit 50127 "I4C Len Cutting Order Process"
 {
-    procedure ProcessCuttingOrders(SessionId: Guid; Lengths: Record "I4C Lengths")
+    procedure ProcessCuttingOrders(SessionId: Guid)
     var
         InputRec: Record "I4C Len Cutting Input Len";
         TotalQty: Decimal;
@@ -55,7 +55,9 @@ codeunit 50127 "I4C Len Cutting Order Process"
                     AsmHeader.Validate("I4C Num Of Lengths", 1);
                     AsmHeader.Validate("I4C Length", OutputLen."Cut Length");
                     AsmHeader.Validate("Location Code", OutputLen."Location Code");
-
+                    AsmHeader.Validate("I4C Is Cutting Order", true);
+                    AsmHeader.Validate("I4C Reference Type", GetReferenceType(OutputLen));
+                    AsmHeader.Validate("I4C Reference Number", GetReferenceNumber(OutputLen));
 
                     AsmHeader.Insert(true);
                 end
@@ -118,11 +120,14 @@ codeunit 50127 "I4C Len Cutting Order Process"
         var length: record "I4C Lengths"): boolean
     var
         ReservEntry: Record "Reservation Entry";
+        SupplyReservEntry: Record "Reservation Entry";
     begin
-        if ReservEntry.Get(length."Reservation Entry No", true) then begin
-            ItemLedgerEntry.Reset();
-            if ItemLedgerEntry.Get(ReservEntry."Source Ref. No.") then
-                exit(true);
+        if Length.FindLastReservEntryWithLotNo(ReservEntry, length."Lot No.") then begin
+            if SupplyReservEntry.Get(ReservEntry."Entry No.", true) then begin
+                ItemLedgerEntry.Reset();
+                if ItemLedgerEntry.Get(SupplyReservEntry."Source Ref. No.") then
+                    exit(true);
+            end;
         end;
         exit(false);
     end;
@@ -187,6 +192,24 @@ codeunit 50127 "I4C Len Cutting Order Process"
         if Length.FindSet() then
             exit(Length);
 
+    end;
+
+    local procedure GetReferenceType(var OutputLen: Record "I4C Len Cutting Output Len"): Integer
+    var
+        SourceLength: Record "I4C Lengths";
+    begin
+        if SourceLength.Get(OutputLen."Length Entry No.") then begin
+            exit(SourceLength."Source Type");
+        end;
+    end;
+
+    local procedure GetReferenceNumber(var OutputLen: Record "I4C Len Cutting Output Len"): Code[20]
+    var
+        SourceLength: Record "I4C Lengths";
+    begin
+        if SourceLength.Get(OutputLen."Length Entry No.") then begin
+            exit(SourceLength."Source ID");
+        end;
     end;
 
     var

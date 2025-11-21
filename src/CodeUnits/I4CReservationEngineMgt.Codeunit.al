@@ -1,29 +1,51 @@
 codeunit 50136 "I4C Reservation EngineMgt Evts"
 {
-    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Reservation Engine Mgt.", 'OnBeforeCloseReservEntry', '', true, false)]
-    local procedure OnBeforeCloseReservEntry(var ReservEntry: Record "Reservation Entry"; var ReTrack: Boolean; DeleteAll: Boolean; var SkipDeleteReservEntry: Boolean)
+
+    [EventSubscriber(ObjectType::Codeunit, Codeunit::"Reservation Engine Mgt.", 'OnCloseReservEntryOnAfterReservEntry2Get', '', true, false)]
+    local procedure OnCloseReservEntryOnAfterReservEntry2Get(var ReservEntry2: Record "Reservation Entry"; var ReservEntry: Record "Reservation Entry")
     var
-        Lengths: Record "I4C Lengths";
+        DemandReservEntry: Record "Reservation Entry";
+        SupplyReservEntry: Record "Reservation Entry";
         Item: Record Item;
     begin
-        // Lengths.Reset();
+        DemandReservEntry := ReservEntry2;
+        SupplyReservEntry := ReservEntry;
 
-        // Lengths.SetRange("Lot No.", ReservEntry."Lot No.");
-        // Lengths.SetRange("Reservation Entry No", ReservEntry."Entry No.");
+        Item.Get(ReservEntry."Item No.");
+        if Item."I4C Is Length Item" then begin
+            case SupplyReservEntry."Source Type" of
+                Database::"Prod. Order Line":
+                    begin
+                        UpdateStatusForDemandLength(DemandReservEntry);
+                    end;
+                Database::"Assembly Header":
+                    begin
+                        UpdateStatusForDemandLength(DemandReservEntry);
+                    end;
+            end;
+        end;
+    end;
 
-        // Item.Get(ReservEntry."Item No.");
+    local procedure UpdateStatusForDemandLength(var DemandReservEntry: Record "Reservation Entry")
+    var
+        DemandLength: Record "I4C Lengths";
+    begin
+        DemandLength.Reset();
+        DemandLength.SetRange("Source Type", DemandReservEntry."Source Type");
+        DemandLength.SetRange("Source ID", DemandReservEntry."Source ID");
+        DemandLength.SetRange("Lot No.", DemandReservEntry."Lot No.");
+        DemandLength.SetRange("Source Ref. No.", DemandReservEntry."Source Ref. No.");
+        DemandLength.SetRange("Status Issue", DemandLength."Status Issue"::ReservedOrdered);
 
-        // if (ReservEntry."Reservation Status" = ReservEntry."Reservation Status"::Reservation)
-        // and (Item."I4C Is Length Item") then begin
-        //     if Lengths.FindSet() then begin
-        //         Lengths."Lot No." := '';
-        //         Lengths."Reservation Entry No" := 0;
-        //         Lengths.Validate("Length Actual", Lengths."Length In order Unit");
-        //         Lengths."Status Issue" := "I4C Length Status Issue"::Open;
-        //         Lengths."Is Cutting Required" := false;
+        if DemandLength.FindSet() then begin
+            DemandLength."Lot No." := '';
+            DemandLength."Reservation Entry No" := 0;
+            DemandLength.Validate("Length Actual", DemandLength."Length In order Unit");
+            DemandLength."Status Issue" := "I4C Length Status Issue"::Open;
+            DemandLength."Is Cutting Required" := false;
 
-        //         Lengths.Modify(true);
-        //     end;
-        // end;
+            DemandLength.Modify(true);
+        end;
+
     end;
 }

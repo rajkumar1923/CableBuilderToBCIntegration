@@ -37,9 +37,9 @@ page 50134 "I4C SalesLengthSummary Factbox"
                     end;
                 }
 
-                field(ReservedLengths; ReservedLengths.Count())
+                field(ReservedPhysicalLengths; ReservedPhysicalLengths.Count())
                 {
-                    Caption = 'Reserved';
+                    Caption = 'Reserved Physical';
                     ApplicationArea = All;
                     Visible = IsLengthItem;
                     ToolTip = 'Number of lengths physically reserved from available stock.';
@@ -48,7 +48,23 @@ page 50134 "I4C SalesLengthSummary Factbox"
 
                     trigger OnDrillDown()
                     begin
-                        Page.RunModal(Page::"I4C Length View", ReservedLengths);
+                        Page.RunModal(Page::"I4C Length View", ReservedPhysicalLengths);
+                    end;
+
+                }
+
+                field(ReservedOrderedLengths; ReservedOrderedLengths.Count())
+                {
+                    Caption = 'Reserved Ordered';
+                    ApplicationArea = All;
+                    Visible = IsLengthItem;
+                    ToolTip = 'Number of lengths not physically reserved from available stock.';
+                    StyleExpr = 'Unfavorable';
+                    DrillDownPageId = "I4C Length View";
+
+                    trigger OnDrillDown()
+                    begin
+                        Page.RunModal(Page::"I4C Length View", ReservedOrderedLengths);
                     end;
 
                 }
@@ -102,9 +118,13 @@ page 50134 "I4C SalesLengthSummary Factbox"
                 AllLengths.SetRange("Source Type", Database::"Sales Line");
                 AllLengths.SetRange("Source SystemId", Rec.SystemId);
 
-                ReservedLengths.SetRange("Source Type", Database::"Sales Line");
-                ReservedLengths.SetRange("Source SystemId", Rec.SystemId);
-                ReservedLengths.SetRange("Status Issue", Lengths."Status Issue"::ReservedPhysical);
+                ReservedPhysicalLengths.SetRange("Source Type", Database::"Sales Line");
+                ReservedPhysicalLengths.SetRange("Source SystemId", Rec.SystemId);
+                ReservedPhysicalLengths.SetRange("Status Issue", Lengths."Status Issue"::ReservedPhysical);
+
+                ReservedOrderedLengths.SetRange("Source Type", Database::"Sales Line");
+                ReservedOrderedLengths.SetRange("Source SystemId", Rec.SystemId);
+                ReservedOrderedLengths.SetRange("Status Issue", Lengths."Status Issue"::ReservedOrdered);
 
                 UnreservedLengths.SetRange("Source Type", Database::"Sales Line");
                 UnreservedLengths.SetRange("Source SystemId", Rec.SystemId);
@@ -134,5 +154,8 @@ page 50134 "I4C SalesLengthSummary Factbox"
         ReservedLengths: Record "I4C Lengths";
         UnreservedLengths: record "I4C Lengths";
         RequiresCuttingLengths: Record "I4C Lengths";
+        ReservedPhysicalLengths: Record "I4C Lengths";
+        ReservedOrderedLengths: Record "I4C Lengths";
+
         IsLengthItem: Boolean;
 }

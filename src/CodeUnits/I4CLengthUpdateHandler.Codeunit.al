@@ -112,7 +112,7 @@ codeunit 50112 "I4C Length Update Handler"
         else
             qtyToHandle := 0;
 
-        if LengthRec.FindReservEntry(reservEntry) then begin
+        if LengthRec.FindLastReservEntryWithLotNo(ReservEntry, LengthRec."Lot No.") then begin
             reservEntry.Validate("Qty. to Handle (Base)", qtyToHandle);
             reservEntry.Modify(true);
         end;

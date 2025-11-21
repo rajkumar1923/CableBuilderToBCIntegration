@@ -18,13 +18,13 @@ codeunit 50149 "I4C Cutting Using Prod"
                 OutputLen.SetRange("Input Lot No.", InputLen."Lot No.");
 
                 if OutputLen.FindSet() then
-                    ProcessCuttingOrderUsingProd(SessionId);
+                    ProcessCuttingOrderUsingProd(SessionId, InputLen);
             until InputLen.Next() = 0;
 
         Message(CuttingOrderCreatedMessage);
     end;
 
-    procedure ProcessCuttingOrderUsingProd(SessionId: Guid)
+    procedure ProcessCuttingOrderUsingProd(SessionId: Guid; var InputLen: Record "I4C Len Cutting Input Len")
     var
         ProdOrder: Record "Production Order";
         ProdOrderLine: Record "Prod. Order Line";
@@ -33,28 +33,28 @@ codeunit 50149 "I4C Cutting Using Prod"
         if IsNullGuid(SessionId) then
             exit;
 
-        InitValues(SessionId);
+        InitValues(SessionId, InputLen);
 
-        ProdOrder := CreateProdOrder(SessionId);
+        ProdOrder := CreateProdOrder(SessionId, InputLen);
 
-        ProdOrderLine := CreateProdOrderLine(SessionId, ProdOrder);
+        ProdOrderLine := CreateProdOrderLine(SessionId, ProdOrder, InputLen);
 
         CreateProdOrderRouting(ProdOrder, ProdOrderLine);
 
         ProdOrderComponent := CreateProdOrderComponent(ProdOrder, ProdOrderLine, ProdBOMLine);
 
-        ComponentReserveAndDemandLengthReserve(SessionId, ProdOrderLine, ProdOrderComponent);
+        ComponentReserveAndDemandLengthReserve(SessionId, ProdOrderLine, ProdOrderComponent, InputLen);
 
         CreateAllocationForProdOrderLine(ProdOrderLine);
     end;
 
-    local procedure InitValues(SessionId: Guid)
+    local procedure InitValues(SessionId: Guid; var InputLen: Record "I4C Len Cutting Input Len")
     var
         CableParam: Record "I4C Cable Parameters";
     begin
         CableParam := CableParam.GetCompanyRecord();
 
-        TotalQty := GetTotalOutputQty(SessionId);
+        TotalQty := GetTotalOutputQty(SessionId, InputLen);
 
         if TotalQty = 0 then
             Error(NoOutputLengthsError, SessionId);
@@ -71,13 +71,15 @@ codeunit 50149 "I4C Cutting Using Prod"
         RoutingHeader.Get(CuttingTemplateItem."Routing No.");
     end;
 
-    local procedure GetTotalOutputQty(SessionId: Guid): Decimal
+    local procedure GetTotalOutputQty(SessionId: Guid; var InputLen: Record "I4C Len Cutting Input Len"): Decimal
     var
         TotalQty: Decimal;
         OutputLen: Record "I4C Len Cutting Output Len";
     begin
         OutputLen.Reset();
         OutputLen.SetRange("Session Id", SessionId);
+        OutputLen.SetRange("Input Lot No.", InputLen."Lot No.");
+        OutputLen.SetRange(Selected, true);
 
         if OutputLen.FindSet() then
             repeat
@@ -99,32 +101,29 @@ codeunit 50149 "I4C Cutting Using Prod"
 
     end;
 
-    local procedure CreateProdOrder(SessionId: Guid): Record "Production Order"
+    local procedure CreateProdOrder(SessionId: Guid; var InputLen: Record "I4C Len Cutting Input Len"): Record "Production Order"
     var
         ProdOrder: Record "Production Order";
-        InputLen: Record "I4C Len Cutting Input Len";
     begin
-        InputLen.Reset();
-        InputLen.SetRange("Session Id", SessionId);
+        ProdOrder.Init();
 
-        if InputLen.FindSet() then begin
-            ProdOrder.Init();
+        ProdOrder.Validate("No.", '');
+        ProdOrder.Validate(Status, "Production Order Status"::Released);
+        ProdOrder.Validate("Source Type", "Prod. Order Source Type"::Item);
+        ProdOrder.Validate("Source No.", InputLen."Item No.");
+        ProdOrder.Validate("Location Code", InputLen."Location Code");
+        ProdOrder.Validate(Quantity, TotalQty);
+        ProdOrder.Validate("Routing No.", CuttingTemplateItem."Routing No.");
+        ProdOrder.Validate("I4C Is Cutting Order", true);
+        ProdOrder.Validate("I4C Reference Type", GetReferenceType(SessionId, InputLen));
+        ProdOrder.Validate("I4C Reference Number", GetReferenceNumber(SessionId, InputLen));
 
-            ProdOrder.Validate("No.", '');
-            ProdOrder.Validate(Status, "Production Order Status"::Released);
-            ProdOrder.Validate("Source Type", "Prod. Order Source Type"::Item);
-            ProdOrder.Validate("Source No.", InputLen."Item No.");
-            ProdOrder.Validate("Location Code", InputLen."Location Code");
-            ProdOrder.Validate(Quantity, TotalQty);
-            ProdOrder.Validate("Routing No.", CuttingTemplateItem."Routing No.");
+        ProdOrder.Insert(true);
 
-            ProdOrder.Insert(true);
-
-            exit(ProdOrder);
-        end;
+        exit(ProdOrder);
     end;
 
-    local procedure CreateProdOrderLine(SessionId: Guid; ProdOrder: Record "Production Order"): Record "Prod. Order Line"
+    local procedure CreateProdOrderLine(SessionId: Guid; ProdOrder: Record "Production Order"; var InputLen: Record "I4C Len Cutting Input Len"): Record "Prod. Order Line"
     var
         ProdOrderLine: Record "Prod. Order Line";
         SourceLength: Record "I4C Lengths";
@@ -134,6 +133,8 @@ codeunit 50149 "I4C Cutting Using Prod"
 
         OutputLen.Reset();
         OutputLen.SetRange("Session Id", SessionId);
+        OutputLen.SetRange("Input Lot No.", InputLen."Lot No.");
+        OutputLen.SetRange(Selected, true);
 
         if OutputLen.FindSet() then
             repeat
@@ -161,7 +162,7 @@ codeunit 50149 "I4C Cutting Using Prod"
                     ProdOrderLine.Modify(true);
                 end;
 
-                UpdateLotNoForProdOrderLineLength(OutputLen, ProdOrderLine);
+                UpdateLotNoAndToleranceForProdOrderLineLength(OutputLen, ProdOrderLine);
 
             until OutputLen.Next() = 0;
 
@@ -251,7 +252,7 @@ codeunit 50149 "I4C Cutting Using Prod"
         end;
     end;
 
-    local procedure ComponentReserveAndDemandLengthReserve(SessionId: Guid; ProdOrderLine: Record "Prod. Order Line"; ProdOrderComponent: Record "Prod. Order Component")
+    local procedure ComponentReserveAndDemandLengthReserve(SessionId: Guid; ProdOrderLine: Record "Prod. Order Line"; ProdOrderComponent: Record "Prod. Order Component"; var InputLen: Record "I4C Len Cutting Input Len")
     var
         OutputLen: Record "I4C Len Cutting Output Len";
         DemandLength: Record "I4C Lengths";
@@ -260,6 +261,8 @@ codeunit 50149 "I4C Cutting Using Prod"
     begin
         OutputLen.Reset();
         OutputLen.SetRange("Session Id", SessionId);
+        OutputLen.SetRange("Input Lot No.", InputLen."Lot No.");
+        OutputLen.SetRange(Selected, true);
 
         if OutputLen.FindSet() then
             repeat
@@ -307,9 +310,10 @@ codeunit 50149 "I4C Cutting Using Prod"
         AllocMgt.ProcessAllocationForProdOrderLine(ProdOrderLine, Lengths);
     end;
 
-    local procedure UpdateLotNoForProdOrderLineLength(OutputLen: Record "I4C Len Cutting Output Len"; ProdOrderLine: Record "Prod. Order Line")
+    local procedure UpdateLotNoAndToleranceForProdOrderLineLength(OutputLen: Record "I4C Len Cutting Output Len"; ProdOrderLine: Record "Prod. Order Line")
     var
         Lengths: Record "I4C Lengths";
+        DemandLength: Record "I4C Lengths";
     begin
         Lengths.Reset();
         Lengths.SetRange("Source SystemId", ProdOrderLine.SystemId);
@@ -319,9 +323,52 @@ codeunit 50149 "I4C Cutting Using Prod"
         if Lengths.FindLast() then begin
 
             Lengths.Validate("Lot No.", OutputLen."Output Lot No.");
+
+            if DemandLength.Get(OutputLen."Length Entry No.") then begin
+                Lengths.Validate("Tolerance Type", DemandLength."Tolerance Type");
+                Lengths.Validate("Under Delivery", DemandLength."Under Delivery");
+                Lengths.Validate("Over Delivery", DemandLength."Over Delivery");
+            end;
+
             Lengths.Modify(true);
 
         end;
+    end;
+
+    local procedure GetReferenceType(SessionId: Guid; var InputLen: Record "I4C Len Cutting Input Len"): Integer
+    var
+        OutputLen: Record "I4C Len Cutting Output Len";
+        SourceLength: Record "I4C Lengths";
+    begin
+        OutputLen.Reset();
+        OutputLen.SetRange("Session Id", SessionId);
+        OutputLen.SetRange("Input Lot No.", InputLen."Lot No.");
+        OutputLen.SetRange(Selected, true);
+
+        if OutputLen.FindFirst() then begin
+            if SourceLength.Get(OutputLen."Length Entry No.") then begin
+                exit(SourceLength."Source Type");
+            end;
+        end;
+
+    end;
+
+    local procedure GetReferenceNumber(SessionId: Guid; var InputLen: Record "I4C Len Cutting Input Len"): Code[20]
+    var
+        OutputLen: Record "I4C Len Cutting Output Len";
+        SourceLength: Record "I4C Lengths";
+    begin
+        OutputLen.Reset();
+        OutputLen.SetRange("Session Id", SessionId);
+        OutputLen.SetRange("Input Lot No.", InputLen."Lot No.");
+        OutputLen.SetRange(Selected, true);
+
+        if OutputLen.FindFirst() then begin
+            if SourceLength.Get(OutputLen."Length Entry No.") then begin
+                exit(SourceLength."Source ID");
+            end;
+        end;
+
     end;
 
     var

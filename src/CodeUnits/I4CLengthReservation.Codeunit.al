@@ -228,13 +228,22 @@ codeunit 50114 "I4C Length Reservation"
     procedure CancelReservation(var Length: Record "I4C Lengths")
     var
         ReservEntry: Record "Reservation Entry";
+        SupplyLength: Record "I4C Lengths";
+        OrigLength: Record "I4C Lengths";
+        SalesLine: Record "Sales Line";
+        ReservQty: Decimal;
     begin
-        if Length.FindReservEntry(ReservEntry) then begin
+        if Length.FindLastReservEntryWithLotNo(ReservEntry, Length."Lot No.") then begin
+            OrigLength := Length;
+            SupplyLength := GetSupplyLength(ReservEntry);
+
             ReservEngineMgt.CloseReservEntry(ReservEntry, false, false);
 
             if ReservEntry.Get(ReservEntry."Entry No.", not ReservEntry.Positive) then
                 ReservEngineMgt.CloseSurplusTrackingEntry(ReservEntry);
 
+            SalesLine.GetBySystemId(Length."Source SystemId");
+            SalesLine.SetRange("Document Type", SalesLine."Document Type"::Order);
 
             Length."Lot No." := '';
             Length."Reservation Entry No" := 0;
@@ -243,6 +252,10 @@ codeunit 50114 "I4C Length Reservation"
             Length."Is Cutting Required" := false;
 
             Length.Modify(true);
+
+            if (OrigLength."Status Issue" = "I4C Length Status Issue"::ReservedOrdered) then begin
+                ValidateAndDeleteSupplyLength(SupplyLength);
+            end;
 
             Commit();
         end;
@@ -280,9 +293,94 @@ codeunit 50114 "I4C Length Reservation"
             until ItemLedgerEntry.Next() = 0;
     end;
 
+    procedure GetSupplyLength(
+        DemandReservEntry: Record "Reservation Entry"): Record "I4C Lengths"
+    var
+        SupplyLength: Record "I4C Lengths";
+        SupplyReservEntry: Record "Reservation Entry";
+    begin
+        if SupplyReservEntry.Get(DemandReservEntry."Entry No.", not DemandReservEntry.Positive) then begin
+            SupplyLength.SetSourceFilter(SupplyReservEntry."Source Type", SupplyReservEntry."Source Subtype", SupplyReservEntry."Source ID", SupplyReservEntry."Source Ref. No.", false);
+            SupplyLength.SetSourceFilter(SupplyReservEntry."Source Batch Name", SupplyReservEntry."Source Prod. Order Line");
+            SupplyLength.SetRange("Lot No.", SupplyReservEntry."Lot No.");
+            SupplyLength.SetRange("Status Receipt", "I4C Length Status Receipt"::Open);
+
+            if SupplyLength.FindFirst() then
+                exit(SupplyLength);
+        end;
+    end;
+
+    local procedure ValidateAndDeleteSupplyLength(var SupplyLength: Record "I4C Lengths")
+    var
+        ProdOrder: Record "Production Order";
+        ProdOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        if SupplyLength.IsEmpty() then
+            exit;
+
+        case SupplyLength."Source Type" of
+            Database::"Prod. Order Line":
+                begin
+                    DeleteSupplyLengthForProdOrderLine(SupplyLength);
+                end;
+            Database::"Assembly Header":
+                begin
+                    DeleteSupplyLengthForAsmHeader(SupplyLength);
+                end;
+        end;
+    end;
+
+    local procedure DeleteSupplyLengthForProdOrderLine(var SupplyLength: Record "I4C Lengths")
+    var
+        ProdOrderLine: Record "Prod. Order Line";
+        ProdOrder: Record "Production Order";
+    begin
+        ProdOrder.Reset();
+        ProdOrder.SetRange("No.", SupplyLength."Source ID");
+        ProdOrder.SetRange("I4C Is Cutting Order", true);
+        ProdOrder.SetRange(Status, ProdOrder.Status::Released);
+
+        if ProdOrder.FindSet() then begin
+            if ProdOrderLine.Get(ProdOrder.Status, ProdOrder."No.", SupplyLength."Source Prod. Order Line") then begin
+                if ProdOrderLine.Quantity = SupplyLength."Length Actual" then begin
+                    ProdOrder.Delete(true);
+                    Message(ProdOrderDeleteMessage, ProdOrder."No.");
+                end
+                else begin
+                    SupplyLength.Delete(true);
+                    Message(SupplyLengthDeletedMessage);
+                end;
+            end;
+        end;
+    end;
+
+    local procedure DeleteSupplyLengthForAsmHeader(var SupplyLength: Record "I4C Lengths")
+    var
+        AsmHeader: Record "Assembly Header";
+    begin
+        AsmHeader.Reset();
+        AsmHeader.SetRange("No.", SupplyLength."Source ID");
+        AsmHeader.SetRange("I4C Is Cutting Order", true);
+
+        if AsmHeader.FindSet() then begin
+            if SupplyLength."Length Actual" = AsmHeader.Quantity then begin
+                AsmHeader.Delete(true);
+                Message(AssemblyOrderDeleteMessage, AsmHeader."No.");
+            end
+            else begin
+                SupplyLength.Delete(true);
+                Message(SupplyLengthDeletedMessage);
+            end;
+        end;
+    end;
+
     var
         ReservEngineMgt: Codeunit "Reservation Engine Mgt.";
-
         ReservMgt: Codeunit "Reservation Management";
+        ProdOrderDeleteMessage: Label 'The Production order %1 has been deleted as its length supply has been fully cancelled.';
+        SupplyLengthDeletedMessage: Label 'The supply length has been deleted as the demand reservation was cancelled.';
+        AssemblyOrderDeleteMessage: Label 'The Assembly order %1 has been deleted as its length supply has been fully cancelled.';
+
 
 }
