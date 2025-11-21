@@ -46,6 +46,25 @@ pageextension 50102 "I4C Assembly Order Ext" extends "Assembly Order"
                 end;
             end;
         }
+
+        addbefore("Posting Date")
+        {
+            field("I4C Is Cutting Order"; Rec."I4C Is Cutting Order")
+            {
+                ApplicationArea = All;
+                Editable = false;
+            }
+            field("I4C Reference Type"; Rec."I4C Reference Type")
+            {
+                ApplicationArea = All;
+                Editable = false;
+            }
+            field("I4C Reference No."; Rec."I4C Reference Number")
+            {
+                ApplicationArea = All;
+                Editable = false;
+            }
+        }
     }
 
     actions

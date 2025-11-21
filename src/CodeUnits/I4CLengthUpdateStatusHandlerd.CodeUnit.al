@@ -1,6 +1,6 @@
 codeunit 50104 "I4C Ledger Entry Post Hdlr"
 {
-    procedure UpdateLengthStatus(Itemledgerentry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
+    procedure UpdateLengthStatus(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
     var
         Lengths: Record "I4C Lengths";
         Item: Record Item;
@@ -10,32 +10,32 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
         if not Item."I4C Is Length Item" then
             exit;
 
-        case Itemledgerentry."Entry Type" of
-            Itemledgerentry."Entry Type"::Output:
+        case ItemLedgerEntry."Entry Type" of
+            ItemLedgerEntry."Entry Type"::Output:
                 begin
-                    UpdateLengthStatusForProduction(Itemledgerentry, ItemJournalLine);
+                    UpdateLengthStatusForProduction(ItemLedgerEntry, ItemJournalLine);
                 end;
-            Itemledgerentry."Entry Type"::Transfer:
+            ItemLedgerEntry."Entry Type"::Transfer:
                 begin
-                    UpdateLengthStatusForTrasnfer(Itemledgerentry, ItemJournalLine);
+                    UpdateLengthStatusForTransfer(ItemLedgerEntry, ItemJournalLine);
                 end;
-            Itemledgerentry."Entry Type"::Sale:
+            ItemLedgerEntry."Entry Type"::Sale:
                 begin
-                    UpdateLengthStatusForSales(Itemledgerentry, ItemJournalLine);
+                    UpdateLengthStatusForSales(ItemLedgerEntry, ItemJournalLine);
                 end;
-            Itemledgerentry."Entry Type"::"Assembly Output":
+            ItemLedgerEntry."Entry Type"::"Assembly Output":
                 begin
-                    UpdateLengthStatusForAssemblyOrder(Itemledgerentry, ItemJournalLine);
+                    UpdateLengthStatusForAssemblyOrder(ItemLedgerEntry, ItemJournalLine);
                 end;
-            Itemledgerentry."Entry Type"::Purchase:
+            ItemLedgerEntry."Entry Type"::Purchase:
                 begin
-                    UpdateLengthStatusForPurchase(Itemledgerentry, ItemJournalLine);
+                    UpdateLengthStatusForPurchase(ItemLedgerEntry, ItemJournalLine);
                 end;
         end;
 
     end;
 
-    local procedure UpdateLengthStatusForProduction(Itemledgerentry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
+    local procedure UpdateLengthStatusForProduction(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
     var
         Lengths: Record "I4C Lengths";
     begin
@@ -53,22 +53,22 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
                 end;
             until Lengths.NEXT() = 0;
 
-        updateRelatedDemandLengthStatus(ItemledgerEntry, ItemJournalLine, Lengths);
+        updateRelatedDemandLengthStatus(ItemLedgerEntry, ItemJournalLine, Lengths);
     end;
 
-    local procedure UpdateLengthStatusForPurchase(Itemledgerentry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
+    local procedure UpdateLengthStatusForPurchase(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
     var
         Lengths: Record "I4C Lengths";
         PurchRctHeader: Record "Purch. Rcpt. Header";
     begin
-        case Itemledgerentry."Document Type" of
-            Itemledgerentry."Document Type"::"Purchase Receipt":
+        case ItemLedgerEntry."Document Type" of
+            ItemLedgerEntry."Document Type"::"Purchase Receipt":
                 begin
-                    if PurchRctHeader.get(ItemledgerEntry."Document No.") then begin
+                    if PurchRctHeader.get(ItemLedgerEntry."Document No.") then begin
                         Lengths.SetRange("Source Type", Database::"Purchase Line");
                         Lengths.SetRange("Source ID", PurchRctHeader."Order No.");
-                        Lengths.SetRange("Lot No.", Itemledgerentry."Lot No.");
-                        Lengths.SetRange("Item No.", Itemledgerentry."Item No.");
+                        Lengths.SetRange("Lot No.", ItemLedgerEntry."Lot No.");
+                        Lengths.SetRange("Item No.", ItemLedgerEntry."Item No.");
 
                         if Lengths.FindSet() then
                             repeat
@@ -79,10 +79,10 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
                                 end;
                             until Lengths.NEXT() = 0;
 
-                        updateRelatedDemandLengthStatus(ItemledgerEntry, ItemJournalLine, Lengths);
+                        updateRelatedDemandLengthStatus(ItemLedgerEntry, ItemJournalLine, Lengths);
                     end;
                 end;
-            Itemledgerentry."Document Type"::"Purchase Invoice":
+            ItemLedgerEntry."Document Type"::"Purchase Invoice":
                 begin
                     //add code for purchase invoice
                 end;
@@ -90,7 +90,7 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
 
     end;
 
-    local procedure UpdateLengthStatusForAssemblyOrder(Itemledgerentry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
+    local procedure UpdateLengthStatusForAssemblyOrder(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
     var
         Lengths: Record "I4C Lengths";
     begin
@@ -105,10 +105,10 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
                 Lengths.Modify(false);
             end;
 
-        updateRelatedDemandLengthStatus(ItemledgerEntry, ItemJournalLine, Lengths);
+        updateRelatedDemandLengthStatus(ItemLedgerEntry, ItemJournalLine, Lengths);
     end;
 
-    local procedure UpdateLengthStatusForTrasnfer(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
+    local procedure UpdateLengthStatusForTransfer(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
     var
         Lengths: Record "I4C Lengths";
     begin
@@ -154,7 +154,7 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
                                 Lengths.Modify(false);
                             end;
                         until Lengths.NEXT() = 0;
-                    //updateRelatedDemandLengthStatus(ItemledgerEntry, ItemJournalLine, Lengths);
+                    //updateRelatedDemandLengthStatus(ItemLedgerEntry, ItemJournalLine, Lengths);
                 end;
             ItemLedgerEntry."Document Type"::"Direct Transfer":
                 begin
@@ -171,15 +171,15 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
                                 Lengths.Modify(false);
                             until Lengths.NEXT() = 0;
                     end;
-                    //updateRelatedDemandLengthStatus(ItemledgerEntry, ItemJournalLine, Lengths);
+                    //updateRelatedDemandLengthStatus(ItemLedgerEntry, ItemJournalLine, Lengths);
                 end;
         end;
     end;
 
-    local procedure UpdateLengthStatusForSales(ItemledgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
+    local procedure UpdateLengthStatusForSales(ItemLedgerEntry: Record "Item Ledger Entry"; ItemJournalLine: Record "Item Journal Line")
     var
         Lengths: Record "I4C Lengths";
-        Salesline: Record "Sales Line";
+        SalesLine: Record "Sales Line";
         IsLengthItem: Boolean;
         SalesShptLine: Record "Sales Shipment Line";
         SalesInvLine: Record "Sales Invoice Line";
@@ -187,14 +187,14 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
         Item: Record Item;
     begin
 
-        case ItemledgerEntry."Document Type" of
-            ItemledgerEntry."Document Type"::"Sales Shipment":
+        case ItemLedgerEntry."Document Type" of
+            ItemLedgerEntry."Document Type"::"Sales Shipment":
                 begin
-                    if SalesShipmentHeader.get(ItemledgerEntry."Document No.") then begin
+                    if SalesShipmentHeader.get(ItemLedgerEntry."Document No.") then begin
                         Lengths.SetRange("Source Type", Database::"Sales Line");
                         Lengths.SetRange("Source ID", SalesShipmentHeader."Order No.");
-                        Lengths.SetRange("Lot No.", ItemledgerEntry."Lot No.");
-                        Lengths.SetRange("Item No.", Itemledgerentry."Item No.");
+                        Lengths.SetRange("Lot No.", ItemLedgerEntry."Lot No.");
+                        Lengths.SetRange("Item No.", ItemLedgerEntry."Item No.");
                         Lengths.SetRange(Post, true);
 
                         if Lengths.FindSet() then begin
@@ -205,7 +205,7 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
                     end;
                 end;
 
-            ItemledgerEntry."Document Type"::"Sales Invoice":
+            ItemLedgerEntry."Document Type"::"Sales Invoice":
                 begin
                     //add code for sales invoice
                 end;
@@ -214,8 +214,8 @@ codeunit 50104 "I4C Ledger Entry Post Hdlr"
     end;
 
     procedure updateRelatedDemandLengthStatus(
-        ItemledgerEntry: Record "Item Ledger Entry";
-        Itemjournalline: Record "Item Journal Line";
+        ItemLedgerEntry: Record "Item Ledger Entry";
+        ItemJournalLine: Record "Item Journal Line";
         Length: Record "I4C Lengths")
     var
         ReservEntry: Record "Reservation Entry";

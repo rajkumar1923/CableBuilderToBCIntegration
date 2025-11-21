@@ -24,6 +24,25 @@ pageextension 50108 "I4C ReleasedProdOrder Ext" extends "Released Production Ord
         {
             Editable = not isLengthItem;
         }
+
+        addafter(Quantity)
+        {
+            field("I4C Is Cutting Order"; Rec."I4C Is Cutting Order")
+            {
+                ApplicationArea = All;
+                Editable = false;
+            }
+            field("I4C Reference Type"; Rec."I4C Reference Type")
+            {
+                ApplicationArea = All;
+                Editable = false;
+            }
+            field("I4C Reference Number"; Rec."I4C Reference Number")
+            {
+                ApplicationArea = All;
+                Editable = false;
+            }
+        }
     }
 
     trigger OnModifyRecord(): Boolean

@@ -76,6 +76,10 @@ page 50128 "I4C Len Cutting"
             {
 
             }
+            actionref(ProcessCuttingOrder_Prompted; ProcessCuttingOrder)
+            {
+
+            }
         }
 
         area(processing)
@@ -92,6 +96,36 @@ page 50128 "I4C Len Cutting"
                     CuttingProcessor: Codeunit "I4C Length Cutting Processor";
                 begin
                     CuttingProcessor.ProcessCuttingFromLenCuttingSession(SessionId);
+
+                    LoadData();
+                end;
+            }
+
+            action(ProcessCuttingOrder)
+            {
+                ApplicationArea = Reservation;
+                Caption = 'Process Cutting(Order)';
+                Image = AutoReserve;
+                ToolTip = 'Automatically process the cutting for selected lengths by creating a Sales Order.';
+
+                trigger OnAction()
+                var
+                    CuttingUsingProd: Codeunit "I4C Cutting Using Prod";
+                    CuttingUsingAssembly: Codeunit "I4C Len Cutting Order Process";
+                    CableParam: Record "I4C Cable Parameters";
+                begin
+                    CableParam := CableParam.GetCompanyRecord();
+
+                    case CableParam."Cutting order creation" of
+                        "I4C Cutting order creation"::"Production Orders":
+                            begin
+                                CuttingUsingProd.ProcessCuttingOrders(SessionId);
+                            end;
+                        "I4C Cutting order creation"::"Assembly Orders":
+                            begin
+                                CuttingUsingAssembly.ProcessCuttingOrders(SessionId);
+                            end;
+                    end;
 
                     LoadData();
                 end;

@@ -43,6 +43,37 @@ tableextension 50106 "I4C Assembly Header Ext" extends "Assembly Header"
                 end;
             end;
         }
+        field(50105; "I4C Is Cutting Order"; Boolean)
+        {
+            Caption = 'Is Cutting Order';
+            DataClassification = CustomerContent;
+
+            trigger OnValidate()
+            begin
+
+            end;
+        }
+
+        field(50106; "I4C Reference Type"; Integer)
+        {
+            Caption = 'Reference Type';
+            DataClassification = CustomerContent;
+
+            trigger OnValidate()
+            begin
+
+            end;
+        }
+        field(50107; "I4C Reference Number"; Code[20])
+        {
+            Caption = 'Reference Number';
+            DataClassification = CustomerContent;
+
+            trigger OnValidate()
+            begin
+
+            end;
+        }
     }
 
     procedure I4CCalcBaseQty(Qty: Decimal; FromFieldName: Text; ToFieldName: Text) Result: Decimal

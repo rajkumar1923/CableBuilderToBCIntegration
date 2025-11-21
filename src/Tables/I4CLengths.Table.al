@@ -125,6 +125,10 @@ table 50111 "I4C Lengths"
                     if ("Under Delivery" > "Length In order Unit") then
                         Error(CannotUpdateUnderAndOverDeliveryForMinMax);
                 end
+                else if ("Tolerance Type" = "Tolerance Type"::Exact) then begin
+                    if ("Under Delivery" > 0) then
+                        Error(CannotUpdateUnderAndOverDeliveryForExact);
+                end
                 else begin
                     if ("Under Delivery" > 100) then
                         Error(CannotUpdateUnderAndOverDeliveryForPercent);
@@ -143,6 +147,10 @@ table 50111 "I4C Lengths"
 
                     if ("Over Delivery" > "Length In order Unit") then
                         Error(CannotUpdateUnderAndOverDeliveryForMinMax);
+                end
+                else if ("Tolerance Type" = "Tolerance Type"::Exact) then begin
+                    if ("Over Delivery" > 0) then
+                        Error(CannotUpdateUnderAndOverDeliveryForExact);
                 end
                 else begin
                     if ("Over Delivery" > 100) then
@@ -289,7 +297,7 @@ table 50111 "I4C Lengths"
         SetRange("Source Prod. Order Line", SourceProdOrderLine);
     end;
 
-    procedure FindReservEntry(
+    procedure FindDemandReservEntry(
         var ReservationEntry: Record "Reservation Entry"): Boolean
     begin
         clear(ReservationEntry);
@@ -660,4 +668,5 @@ table 50111 "I4C Lengths"
         CannotUpdateUnderAndOverDeliveryForMinMax: Label 'The value is greater than Length In Ordered';
         CannotUpdateUnderAndOverDeliveryForPercent: Label 'The value should not be greater than 100';
         OrderTypeNotSupportedForLenMgmt: label 'Source Type %1 is not supported for length management';
+        CannotUpdateUnderAndOverDeliveryForExact: Label 'Under Delivery and Over Delivery must be zero for Exact Tolerance Type';
 }

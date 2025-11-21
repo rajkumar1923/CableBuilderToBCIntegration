@@ -263,7 +263,7 @@ page 50120 "I4C Length Reservation"
                                 end;
                             "I4C Cutting order creation"::"Assembly Orders":
                                 begin
-                                    CuttingUsingAssembly.ProcessCuttingOrders(SessionId, Lengths);
+                                    CuttingUsingAssembly.ProcessCuttingOrders(SessionId);
                                 end;
                         end;
                     end;

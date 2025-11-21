@@ -130,11 +130,12 @@ codeunit 50101 I4CProductionJournalMgt
             if Allocation.FindSet() then begin
 
                 repeat
-                    Lengths.Get(Allocation."Length Entry No.");
+                    if Lengths.Get(Allocation."Length Entry No.") then begin
+                        if (Lengths.Post)
+                        and (Lengths."Status Receipt" = Lengths."Status Receipt"::Open) then
+                            AllocatedQty += Lengths.GetQtyNeededInBaseUnits(ProdOrderComponent, Lengths."Is Start Length");
+                    end;
 
-                    if (Lengths.Post)
-                    and (Lengths."Status Receipt" = Lengths."Status Receipt"::Open) then
-                        AllocatedQty += Lengths.GetQtyNeededInBaseUnits(ProdOrderComponent, Lengths."Is Start Length");
                 until Allocation.Next() = 0;
 
                 if AllocatedQty > 0 then begin
