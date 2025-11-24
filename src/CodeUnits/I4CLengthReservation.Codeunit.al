@@ -230,7 +230,6 @@ codeunit 50114 "I4C Length Reservation"
         ReservEntry: Record "Reservation Entry";
         SupplyLength: Record "I4C Lengths";
         OrigLength: Record "I4C Lengths";
-        SalesLine: Record "Sales Line";
         ReservQty: Decimal;
     begin
         if Length.FindLastReservEntryWithLotNo(ReservEntry, Length."Lot No.") then begin
@@ -241,9 +240,6 @@ codeunit 50114 "I4C Length Reservation"
 
             if ReservEntry.Get(ReservEntry."Entry No.", not ReservEntry.Positive) then
                 ReservEngineMgt.CloseSurplusTrackingEntry(ReservEntry);
-
-            SalesLine.GetBySystemId(Length."Source SystemId");
-            SalesLine.SetRange("Document Type", SalesLine."Document Type"::Order);
 
             Length."Lot No." := '';
             Length."Reservation Entry No" := 0;
