@@ -12,6 +12,7 @@ codeunit 50112 "I4C Length Update Handler"
         PurchaseLine: Record "Purchase Line";
         ProdOrderLine: Record "Prod. Order Line";
         AsmHeader: Record "Assembly Header";
+        TransferLine: Record "Transfer Line";
     begin
         TotalLength := LengthRec.GetTotalLengthFromTypeAndSourceSystemId(
                                                         LengthRec."Source Type",
@@ -48,6 +49,13 @@ codeunit 50112 "I4C Length Update Handler"
                         exit;
                     AsmHeader.Validate(Quantity, TotalLength);
                     AsmHeader.Modify(true);
+                end;
+            Database::"Transfer Line":
+                if TransferLine.GetBySystemId(LengthRec."Source SystemId") then begin
+                    if (TotalLength = TransferLine.Quantity) then
+                        exit;
+                    TransferLine.Validate(Quantity, TotalLength);
+                    TransferLine.Modify(true);
                 end;
         end;
     end;
