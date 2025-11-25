@@ -119,11 +119,11 @@ page 50141 "I4C TransferLenSummary Factbox"
                 AllLengths.SetRange("Source Type", Database::"Transfer Line");
                 AllLengths.SetRange("Source SystemId", Rec.SystemId);
 
-                ReservedPhysicalLengths.SetRange("Source Type", Database::"Sales Line");
+                ReservedPhysicalLengths.SetRange("Source Type", Database::"Transfer Line");
                 ReservedPhysicalLengths.SetRange("Source SystemId", Rec.SystemId);
                 ReservedPhysicalLengths.SetRange("Status Issue", Lengths."Status Issue"::ReservedPhysical);
 
-                ReservedOrderedLengths.SetRange("Source Type", Database::"Sales Line");
+                ReservedOrderedLengths.SetRange("Source Type", Database::"Transfer Line");
                 ReservedOrderedLengths.SetRange("Source SystemId", Rec.SystemId);
                 ReservedOrderedLengths.SetRange("Status Issue", Lengths."Status Issue"::ReservedOrdered);
 
