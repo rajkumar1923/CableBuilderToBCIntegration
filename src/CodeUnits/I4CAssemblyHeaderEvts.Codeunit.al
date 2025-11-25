@@ -83,4 +83,21 @@ codeunit 50125 "I4C Assembly Header Evts"
                 ReservEntry.SetRange("Entry No.", 0);
         end
     end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Assembly Header", 'OnAfterInitQtyToAssemble', '', true, false)]
+    local procedure OnAfterInitQtyToAssemble(var AssemblyHeader: Record "Assembly Header"; CallingFieldNo: Integer)
+    var
+        Lengths: Record "I4C Lengths";
+    begin
+        Lengths.Reset();
+        Lengths.SetRange("Source Type", Database::"Assembly Header");
+        Lengths.SetRange("Source SystemId", AssemblyHeader.SystemId);
+        if Lengths.FindSet() then begin
+            repeat
+                Lengths.Validate(Post, true);
+
+                Lengths.Modify(false);
+            until Lengths.Next() = 0;
+        end;
+    end;
 }

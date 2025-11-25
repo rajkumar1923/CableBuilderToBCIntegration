@@ -374,8 +374,8 @@ codeunit 50114 "I4C Length Reservation"
     var
         ReservEngineMgt: Codeunit "Reservation Engine Mgt.";
         ReservMgt: Codeunit "Reservation Management";
-        ProdOrderDeleteMessage: Label 'The Production order %1 has been deleted as its length supply has been fully cancelled.';
-        SupplyLengthDeletedMessage: Label 'The supply length has been deleted as the demand reservation was cancelled.';
+        ProdOrderDeleteMessage: Label 'The Production order %1 has been deleted.';
+        SupplyLengthDeletedMessage: Label 'The selected length is linked to a cutting order. Unreserving has resulted in a reduced cutting order length.';
         AssemblyOrderDeleteMessage: Label 'The Assembly order %1 has been deleted as its length supply has been fully cancelled.';
 
 

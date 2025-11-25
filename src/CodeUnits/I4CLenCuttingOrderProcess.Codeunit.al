@@ -68,7 +68,7 @@ codeunit 50127 "I4C Len Cutting Order Process"
                     AsmHeader.Modify(true);
 
                 end;
-                UpdateLotNoAndRememberEntryNoMapping(OutputLen, AsmHeader);
+                UpdateLotNoAndToleranceAndRememberEntryNoMapping(OutputLen, AsmHeader);
 
             until OutputLen.Next() = 0;
 
@@ -132,11 +132,12 @@ codeunit 50127 "I4C Len Cutting Order Process"
         exit(false);
     end;
 
-    local procedure UpdateLotNoAndRememberEntryNoMapping(OutputLen: Record "I4C Len Cutting Output Len"; AsmHeader: Record "Assembly Header")
+    local procedure UpdateLotNoAndToleranceAndRememberEntryNoMapping(OutputLen: Record "I4C Len Cutting Output Len"; AsmHeader: Record "Assembly Header")
     var
         Lengths: Record "I4C Lengths";
         ReservEntryRec: Record "Reservation Entry";
         LastEntryNo: Integer;
+        DemandLength: Record "I4C Lengths";
     begin
         Lengths.Reset();
         Lengths.SetRange("Source SystemId", AsmHeader.SystemId);
@@ -147,8 +148,14 @@ codeunit 50127 "I4C Len Cutting Order Process"
             LastEntryNo := Lengths."Entry No.";
 
             Lengths.Validate("Lot No.", OutputLen."Output Lot No.");
-            Lengths.Modify(true);
 
+            if DemandLength.Get(OutputLen."Length Entry No.") then begin
+                Lengths.Validate("Tolerance Type", DemandLength."Tolerance Type");
+                Lengths.Validate("Under Delivery", DemandLength."Under Delivery");
+                Lengths.Validate("Over Delivery", DemandLength."Over Delivery");
+            end;
+
+            Lengths.Modify(true);
         end;
 
         if not (LastEntryNo = 0) then begin
