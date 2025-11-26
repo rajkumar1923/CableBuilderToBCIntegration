@@ -8,13 +8,18 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - NamedType RecordsNotFound</note>
         </trans-unit>
+        <trans-unit id="Table 252917431 - Field 3707314200 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>In this field, the user can select an item from which the template will inherit or default its details.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Cutting Item No. - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Table 252917431 - Field 3707314200 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Item No.</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Cutting Item No. - Property Caption</note>
         </trans-unit>
         <trans-unit id="Table 252917431 - Field 1528287107 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>This field provides flexibility for the user to determine how the cutting order should be created.</source>
+          <source>Cutting Order Creation —  This 'field' cutting process should be executed: Assembly Order: If selected, the cutting will be carried out through an Assembly Order. When a cutting action is triggered from the Length Reservation or Length Cutting 'page'—whether in a sales order or a transfer order—an Assembly Order will be automatically created. Production Order: If selected, the cutting process will be executed through a Released Production Order. When the cutting is triggered from the Length Reservation or Length Cutting 'page' in a sales order or transfer order, a Released Production Order will be generated.</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Cable Parameters - Field Cutting order creation - Property ToolTip</note>
         </trans-unit>
@@ -147,6 +152,11 @@
           <source>Cannot edit Tolerance Type post reservation.</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - NamedType CannotEditTolerance</note>
+        </trans-unit>
+        <trans-unit id="Table 3078306611 - NamedType 1961181723" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Under Delivery and Over Delivery must be zero for Exact Tolerance Type</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Lengths - NamedType CannotUpdateUnderAndOverDeliveryForExact</note>
         </trans-unit>
         <trans-unit id="Table 3078306611 - NamedType 211343888" size-unit="char" translate="yes" xml:space="preserve">
           <source>The value is greater than Length In Ordered</source>
@@ -333,6 +343,106 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table I4C Prod Components Allocation - Field Supply Lot No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 420142087 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Supply</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 621504254 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Available Quantity</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Available Quantity - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 1792520506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Document No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Document No - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 568743302 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Item No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Item No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 2161572060 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Location Code</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Location Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 1482668068 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Lot No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Lot No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 1340654506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Order Type</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Order Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 3384730662 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Qty. per UOM</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Qty. per UOM - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 2367056265 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Total Quantity</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Remaining Quantity - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 2562415929 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved Quantity</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Reserved Quantity - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 3263329074 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source Batch Name</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source Batch Name - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 345314420 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source ID</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source ID - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 370558406 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source Prod. Order Line</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source Prod. Order Line - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 627063663 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Line No.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source Ref. No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 205345179 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source Subtype</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source Subtype - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 205345179 - Property 62802879" size-unit="char" translate="yes" xml:space="preserve">
+          <source>0,1,2,3,4,5,6,7,8,9,10</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source Subtype - Property OptionCaption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 970445055 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source SystemId</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source SystemId - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 1753214751 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source Type</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Source Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 420142087 - Field 3450651614 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Variant Code</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table I4C Supply - Field Variant Code - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 3398461753 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Table Context</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -397,6 +507,31 @@
           <source>Could not proceed with cutting. Item Reclassification Journal is not defined</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Length Cutting Processor - NamedType TemplateNOtDefined</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2272552598 - NamedType 1254702486" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Assembly order %1 has been deleted as its length supply has been fully cancelled.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Length Reservation - NamedType AssemblyOrderDeleteMessage</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2272552598 - NamedType 1314995831" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Production order %1 has been deleted.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Length Reservation - NamedType ProdOrderDeleteMessage</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2272552598 - NamedType 4007796211" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The selected length is linked to a cutting order. Unreserving has resulted in a reduced cutting order length.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Length Reservation - NamedType SupplyLengthDeletedMessage</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4205578243 - NamedType 1785523067" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The supply length is linked to multiple demand lengths. Please unreserve the demands before making changes to this supply.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Supply-Demand Validator - NamedType CannotEditSupplyForMultipleDemands</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4205578243 - NamedType 1574375930" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The new supply quantity (%1) is too low to cover the reserved demand linked to Sales Order %2 (Lot %3). Please either increase the supply length or update the reservation.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit I4C Supply-Demand Validator - NamedType CannotReduceSupplyBelowDemand</note>
         </trans-unit>
         <trans-unit id="Page 134485950 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Allocations</source>
@@ -527,6 +662,16 @@
           <source>Process Cutting(Journal)</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Len Cutting - Action ProcessCutting - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2011381273 - Action 3782782005 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Automatically process the cutting for selected lengths by creating a Sales Order.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Len Cutting - Action ProcessCuttingOrder - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2011381273 - Action 3782782005 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Process Cutting(Order)</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Len Cutting - Action ProcessCuttingOrder - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 4045315091 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source> </source>
@@ -908,15 +1053,25 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control CuttingLengths - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 2253361581 - Control 2115643901 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 2253361581 - Control 2814907608 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of lengths not physically reserved from available stock.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control ReservedOrderedLengths - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 2253361581 - Control 2814907608 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved Ordered</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control ReservedOrderedLengths - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 2253361581 - Control 4148362706 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Number of lengths physically reserved from available stock.</source>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control ReservedLengths - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control ReservedPhysicalLengths - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 2253361581 - Control 2115643901 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reserved</source>
+        <trans-unit id="Page 2253361581 - Control 4148362706 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved Physical</source>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control ReservedLengths - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C SalesLengthSummary Factbox - Control ReservedPhysicalLengths - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 2253361581 - Control 1218382063 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Total number of cable lengths linked to this sales order line.</source>
@@ -973,6 +1128,21 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C SLSQuoteLenSummary Factbox - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 420142087 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source> </source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Supply - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 420142087 - Control 463280519 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inventory</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Supply - Control InventoryGroup - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 420142087 - Control 1168553121 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Specifies the quantity of the item that is available for reservation.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C Supply - Control QtyToReserve - Property ToolTip</note>
+        </trans-unit>
         <trans-unit id="Page 981011053 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Length Summary</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -988,15 +1158,25 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control CuttingLengths - Property Caption</note>
         </trans-unit>
-        <trans-unit id="Page 981011053 - Control 2115643901 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+        <trans-unit id="Page 981011053 - Control 2814907608 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of lengths not physically reserved from available stock.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control ReservedOrderedLengths - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 981011053 - Control 2814907608 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved Ordered</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control ReservedOrderedLengths - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 981011053 - Control 4148362706 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Number of lengths physically reserved from available stock.</source>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control ReservedLengths - Property ToolTip</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control ReservedPhysicalLengths - Property ToolTip</note>
         </trans-unit>
-        <trans-unit id="Page 981011053 - Control 2115643901 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Reserved</source>
+        <trans-unit id="Page 981011053 - Control 4148362706 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reserved Physical</source>
           <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control ReservedLengths - Property Caption</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page I4C TransferLenSummary Factbox - Control ReservedPhysicalLengths - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 981011053 - Control 1218382063 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Total number of cable lengths linked to this Trasnfer order line.</source>
@@ -1133,6 +1313,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">PageExtension I4C Transfer Order Subform Ext - Action I4CViewLengths - Property Caption</note>
         </trans-unit>
+        <trans-unit id="TableExtension 3082731682 - Field 1689858416 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2091775483">
+          <source>Is Cutting Order</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Assembly Header Ext - Field I4C Is Cutting Order - Property Caption</note>
+        </trans-unit>
         <trans-unit id="TableExtension 3082731682 - Field 2841178982 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2091775483">
           <source>Specify the length quantity.</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -1152,6 +1337,16 @@
           <source>Number</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Assembly Header Ext - Field I4C Num Of Lengths - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 3082731682 - Field 662450986 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2091775483">
+          <source>Reference Number</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Assembly Header Ext - Field I4C Reference Number - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 3082731682 - Field 1805729383 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2091775483">
+          <source>Reference Type</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Assembly Header Ext - Field I4C Reference Type - Property Caption</note>
         </trans-unit>
         <trans-unit id="TableExtension 3212181830 - Field 3773100583 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 3276313895">
           <source>Enable this option for items that require length-based tracking.</source>
@@ -1183,6 +1378,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Prod. Order Line Ext - Field I4C Num Of Lengths - Property Caption</note>
         </trans-unit>
+        <trans-unit id="TableExtension 1744089598 - Field 1689858416 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2308244223">
+          <source>Is Cutting Order</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Production Order Ext - Field I4C Is Cutting Order - Property Caption</note>
+        </trans-unit>
         <trans-unit id="TableExtension 1744089598 - Field 2841178982 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2308244223">
           <source>Specify the length quantity.</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -1202,6 +1402,16 @@
           <source>Number</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Production Order Ext - Field I4C Num Of Lengths - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 1744089598 - Field 662450986 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2308244223">
+          <source>Reference Number</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Production Order Ext - Field I4C Reference Number - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="TableExtension 1744089598 - Field 1805729383 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 2308244223">
+          <source>Reference Type</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">TableExtension I4C Production Order Ext - Field I4C Reference Type - Property Caption</note>
         </trans-unit>
         <trans-unit id="TableExtension 1813230590 - Field 2841178982 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve" al-object-target="Table 1519909599">
           <source>Specify the length quantity.</source>

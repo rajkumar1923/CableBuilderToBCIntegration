@@ -309,6 +309,34 @@ table 50111 "I4C Lengths"
     end;
 
     procedure FindLastReservEntryWithLotNo(
+        var ReservEntry: Record "Reservation Entry";
+        LotNo: Code[50];
+        Qty: Decimal): Boolean
+    begin
+        clear(ReservEntry);
+
+        if IsIssue() then
+            Qty := -Qty;
+
+        ReservEntry.SetSourceFilter(
+                                "Source Type",
+                                "Source Subtype",
+                                "Source ID",
+                                "Source Ref. No.",
+                                false);
+        ReservEntry.SetSourceFilter("Source Batch Name", "Source Prod. Order Line");
+
+        if (LotNo <> '') then
+            ReservEntry.SetFilter("Lot No.", LotNo);
+
+        ReservEntry.SetRange("Quantity (Base)", Qty);
+
+        ReservEntry.SetCurrentKey("Entry No.");
+
+        exit(ReservEntry.FindLast());
+    end;
+
+    procedure FindLastReservEntryWithLotNo(
         var
             ReservEntry: Record "Reservation Entry";
             LotNo: Code[50]): Boolean
@@ -321,7 +349,7 @@ table 50111 "I4C Lengths"
                                 "Source ID",
                                 "Source Ref. No.",
                                 false);
-        ReservEntry.SetSourceFilter('', "Source Prod. Order Line");
+        ReservEntry.SetSourceFilter("Source Batch Name", "Source Prod. Order Line");
 
         if (LotNo <> '') then
             ReservEntry.SetFilter("Lot No.", LotNo);
@@ -379,7 +407,6 @@ table 50111 "I4C Lengths"
         end;
     end;
 
-
     procedure GetOverDeliveryValue(): Decimal
     var
         BaseQty: Decimal;
@@ -436,6 +463,8 @@ table 50111 "I4C Lengths"
     procedure IsCuttingRequired(): Boolean
     var
         ReservEntry: Record "Reservation Entry";
+        ReservEntry2: Record "Reservation Entry";
+        SurplusReservEntry: Record "Reservation Entry";
         ItemLedgerEntry: Record "Item Ledger Entry";
     begin
         if (("Reservation Entry No" = 0) or not ReservEntry.Get("Reservation Entry No", true)) then
@@ -453,9 +482,112 @@ table 50111 "I4C Lengths"
                     ReservEntry.SetRange("Reservation Status", ReservEntry."Reservation Status"::Reservation);
                     exit((ReservEntry.Count > 1) or (ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity" <> 0));
                 end;
+            Database::"Purchase Line",
+            Database::"Prod. Order Line",
+            Database::"Assembly Header":
+                begin
+                    ReservEntry2.SetSourceFilterFromReservEntry(ReservEntry);
+                    ReservEntry2.SetRange("Lot No.", ReservEntry."Lot No.");
+                    ReservEntry2.SetRange("Reservation Status", ReservEntry2."Reservation Status"::Reservation);
+
+                    SurplusReservEntry.SetSourceFilterFromReservEntry(ReservEntry);
+                    SurplusReservEntry.SetRange("Lot No.", ReservEntry."Lot No.");
+                    SurplusReservEntry.SetRange("Reservation Status", SurplusReservEntry."Reservation Status"::Surplus);
+
+                    exit((ReservEntry2.Count > 1) or ((SurplusReservEntry.FindFirst()) and (SurplusReservEntry."Quantity (Base)" <> 0)));
+
+                end;
         end;
 
         exit(false);
+    end;
+
+    procedure GetVariantCode(): Code[10]
+    var
+        SalesLine: Record "Sales Line";
+        TransferLine: Record "Transfer Line";
+        PurchaseLine: Record "Purchase Line";
+        ProdOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        case "Source Type" of
+            Database::"Sales Line":
+                begin
+                    if SalesLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(SalesLine."Variant Code");
+                end;
+
+            Database::"Transfer Line":
+                begin
+                    if TransferLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(TransferLine."Variant Code");
+                end;
+
+            Database::"Purchase Line":
+                begin
+                    if PurchaseLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(PurchaseLine."Variant Code");
+                end;
+
+            Database::"Prod. Order Line":
+                begin
+                    if ProdOrderLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(ProdOrderLine."Variant Code");
+                end;
+
+            Database::"Assembly Header":
+                begin
+                    if AssemblyHeader.GetBySystemId(Rec."Source SystemId") then
+                        exit(AssemblyHeader."Variant Code");
+                end;
+
+            else
+                Error('Handler not implemented for source type: %1', Rec."Source Type");
+        end;
+    end;
+
+    procedure GetQtyPerUOM(): Decimal
+    var
+        SalesLine: Record "Sales Line";
+        TransferLine: Record "Transfer Line";
+        PurchaseLine: Record "Purchase Line";
+        ProdOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        case "Source Type" of
+            Database::"Sales Line":
+                begin
+                    if SalesLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(SalesLine."Qty. per Unit of Measure");
+                end;
+
+            Database::"Transfer Line":
+                begin
+                    if TransferLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(TransferLine."Qty. per Unit of Measure");
+                end;
+
+            Database::"Purchase Line":
+                begin
+                    if PurchaseLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(PurchaseLine."Qty. per Unit of Measure");
+                end;
+
+            Database::"Prod. Order Line":
+                begin
+                    if ProdOrderLine.GetBySystemId(Rec."Source SystemId") then
+                        exit(ProdOrderLine."Qty. per Unit of Measure");
+                end;
+
+            Database::"Assembly Header":
+                begin
+                    if AssemblyHeader.GetBySystemId(Rec."Source SystemId") then
+                        exit(AssemblyHeader."Qty. per Unit of Measure");
+                end;
+
+            else
+                Error('Handler not implemented for source type: %1', Rec."Source Type");
+        end;
     end;
 
     procedure GetLocationCode(): Code[10]
@@ -466,7 +598,6 @@ table 50111 "I4C Lengths"
         ProdOrderLine: Record "Prod. Order Line";
         AssemblyHeader: Record "Assembly Header";
     begin
-
         case Rec."Source Type" of
             Database::"Sales Line":
                 begin

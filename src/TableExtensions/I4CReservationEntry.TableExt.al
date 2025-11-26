@@ -1,6 +1,6 @@
 tableextension 50143 "I4C Reservation Entry Ext" extends "Reservation Entry"
 {
-    procedure FilterReservationEntriesForLenItems()
+    procedure I4CFilterReservationEntriesForLenItems()
     var
         Lengths: Record "I4C Lengths";
         FilterText: Text;
@@ -31,6 +31,42 @@ tableextension 50143 "I4C Reservation Entry Ext" extends "Reservation Entry"
             else
                 Rec.SetRange("Lot No.", '');
         end
+    end;
+
+    procedure I4CGetSourceTypeCaption(): Text
+    var
+        RecRef: RecordRef;
+    begin
+        RecRef.Open(Rec."Source Type");
+        exit(RecRef.Caption);
+    end;
+
+    procedure I4CFilterSurplusEntriesFromSupply(
+        SourceType: Integer; 
+        SourceSubtype: Integer;
+        SourceID: Code[20];
+        SourceRefNo: Integer;
+        SourceKey: Boolean;
+        SourceBatchName: Code[10]; 
+        SourceProdOrderLine: Integer;
+        LotNo: Code[50])
+    begin
+        Rec.Reset();
+        Rec.SetSourceFilter(
+            SourceType, 
+            SourceSubtype, 
+            SourceID, 
+            SourceRefNo,
+            false);
+
+        Rec.SetSourceFilter(
+            SourceBatchName,
+            SourceProdOrderLine);
+
+        Rec.SetRange("Lot No.", LotNo);
+        
+        Rec.SetRange(Rec."Reservation Status", Rec."Reservation Status"::Surplus);
+        Rec.SetRange(Positive, true);
     end;
     
     var

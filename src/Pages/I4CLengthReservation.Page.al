@@ -92,7 +92,7 @@ page 50120 "I4C Length Reservation"
             {
                 Caption = 'Inventory';
 
-                part("Inventory"; "I4C Inventory - Length Reserv")
+                part("Inventory"; "I4C Supply")
                 {
                     UpdatePropagation = Both;
                 }
@@ -142,17 +142,19 @@ page 50120 "I4C Length Reservation"
 
                 trigger OnAction()
                 var
-                    ItemLedgerEntry: Record "Item Ledger Entry";
+                    Supply: Record "I4C Supply";
                     LengthReservation: Codeunit "I4C Length Reservation";
                     SelectedLengths: Record "I4C Lengths";
                 begin
                     CurrPage.SetSelectionFilter(SelectedLengths);
-                    CurrPage.Inventory.Page.GetRecord(ItemLedgerEntry);
+                    CurrPage.Inventory.Page.GetRecord(Supply);
 
                     if SelectedLengths.FindSet() then begin
                         repeat
                             if (SelectedLengths."Status Issue" = SelectedLengths."Status Issue"::Open) then begin
-                                LengthReservation.ReserveLengthFromItemLedgerEntry(SelectedLengths, ItemLedgerEntry);
+                                LengthReservation.ReserveLengthFromSupply(SelectedLengths, Supply);
+                                CurrPage.Inventory.Page.RefreshQtyAfterReservation();
+
                             end;
                         until SelectedLengths.Next() = 0;
                     end;
@@ -172,16 +174,21 @@ page 50120 "I4C Length Reservation"
 
                 trigger OnAction()
                 var
-                    lengths: Record "I4C Lengths";
+                    Lengths: Record "I4C Lengths";
+                    DemandReservEntry: Record "Reservation Entry";
+                    SupplyReservEntry: Record "Reservation Entry";
                 begin
-                    CurrPage.SetSelectionFilter(lengths);
+                    CurrPage.SetSelectionFilter(Lengths);
 
-                    if lengths.FindSet(true) then
+                    if Lengths.FindSet(true) then
                         repeat
+                            if Lengths.FindLastReservEntryWithLotNo(DemandReservEntry, Lengths."Lot No.", Lengths.GetLengthActualInBaseUnits()) then
+                                SupplyReservEntry.Get(DemandReservEntry."Entry No.", true);
 
-                            lengthReservation.CancelReservation(lengths);
+                            LengthReservation.CancelReservation(Lengths);
+                            CurrPage.Inventory.Page.UpdateSupplyAfterUnreservation(SupplyReservEntry);
 
-                        until lengths.Next() = 0;
+                        until Lengths.Next() = 0;
 
                     CurrPage.Update(false);
                 end;
@@ -196,16 +203,16 @@ page 50120 "I4C Length Reservation"
 
                 trigger OnAction()
                 var
-                    lengths: Record "I4C Lengths";
+                    Lengths: Record "I4C Lengths";
                 begin
-                    CurrPage.SetSelectionFilter(lengths);
+                    CurrPage.SetSelectionFilter(Lengths);
 
-                    if lengths.FindSet(true) then
+                    if Lengths.FindSet(true) then
                         repeat
 
-                            lengthReservation.AutoReserveUnassignedLengths(lengths);
+                            LengthReservation.AutoReserveUnassignedLengths(Lengths);
 
-                        until lengths.Next() = 0;
+                        until Lengths.Next() = 0;
 
                     CurrPage.Update(false);
                 end;
@@ -273,30 +280,17 @@ page 50120 "I4C Length Reservation"
         }
     }
 
-    local procedure ApplyLocFilter()
-    var
-        Loc: Code[10];
-    begin
-        Loc := Rec.GetLocationCode();
-        CurrPage.Inventory.PAGE.SetLocationFilter(Loc);
-    end;
-
     trigger OnOpenPage()
+    var
+        ShipmentDate: Date;
     begin
-        ApplyLocFilter();
-    end;
-
-    trigger OnAfterGetCurrRecord()
-    begin
-        CurrentRecordReserved := Rec."Lot No." <> '';
-        EnableProcessCutting := Rec."Is Cutting Required";
-
         case Rec."Source Type" of
             Database::"Sales Line":
                 if SalesLine."Document No." = '' then begin
                     if SalesLine.GetBySystemId(Rec."Source SystemId") then begin
                         SourceType := Database::"Sales Line";
                         SystemId := SalesLine.SystemId;
+                        ShipmentDate := SalesLine."Shipment Date";
                     end;
 
                 end;
@@ -305,17 +299,21 @@ page 50120 "I4C Length Reservation"
                     if TransferLine.GetBySystemId(Rec."Source SystemId") then begin
                         SourceType := Database::"Transfer Line";
                         SystemId := TransferLine.SystemId;
+                        ShipmentDate := TransferLine."Shipment Date";
                     end;
 
                 end;
         end;
 
-        if (not itemFilterAppliedForInventory) then begin
-            CurrPage.Inventory.Page.SetItemFilter(Rec."Item No.");
-            itemFilterAppliedForInventory := true;
-        end;
+        CurrPage.Inventory.Page.PopulateSupplyList(Rec."Item No.", Rec.GetLocationCode(), ShipmentDate);
+    end;
 
-        CurrPage.Inventory.Page.SetLengthFilter(Rec.GetUnderDeliveryValueInBaseUnits());
+    trigger OnAfterGetCurrRecord()
+    begin
+        CurrentRecordReserved := Rec."Lot No." <> '';
+        EnableProcessCutting := (Rec."Is Cutting Required") and (Rec."Status Issue" <> "I4C Length Status Issue"::ReservedOrdered);
+
+        CurrPage.Inventory.Page.FilterSuppliesForDemand(Rec.GetUnderDeliveryValueInBaseUnits());
     end;
 
     trigger OnAfterGetRecord()
@@ -330,11 +328,10 @@ page 50120 "I4C Length Reservation"
     end;
 
     var
-        itemFilterAppliedForInventory: Boolean;
         SalesLine: Record "Sales Line";
         TransferLine: Record "Transfer Line";
         CurrentRecordReserved: Boolean;
-        lengthReservation: Codeunit "I4C Length Reservation";
+        LengthReservation: Codeunit "I4C Length Reservation";
         StatusStyle: Text;
         EnableProcessCutting: Boolean;
         SessionId: Guid;
