@@ -7,7 +7,7 @@ codeunit 50131 "I4C Sales Line-Reserve"
         if not OldReservationEntry.FindLast() then
             exit;                                      
 
-        OldReservationEntry.FilterReservationEntriesForLenItems();
+        OldReservationEntry.I4CFilterReservationEntriesForLenItems();
     end;
 }
  

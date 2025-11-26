@@ -36,10 +36,23 @@ codeunit 50114 "I4C Length Reservation"
           ReservEntry.Description, 0D, 0, QtyToReserve, TrackingSpecification);
     end;
 
+    procedure ReserveLengthFromSupply(
+        var Length: Record "I4C Lengths";
+        Supply: Record "I4C Supply")
+    var
+        TrackingSpecification: Record "Tracking Specification";
+        QtyAvailableBase: Decimal;
+    begin
+        InitTrackingSpecificationFromSupply(TrackingSpecification, Supply);
+
+        QtyAvailableBase := GetQtyAvailableBaseFromSupply(Supply);
+
+        ReserveLengthFromTrackingSpecification(Length, TrackingSpecification, QtyAvailableBase);
+    end;
 
     procedure ReserveLengthFromItemLedgerEntry(
         var Length: Record "I4C Lengths";
-        ItemLedgerEntry: record "Item Ledger Entry")
+        ItemLedgerEntry: Record "Item Ledger Entry")
     var
         TrackingSpecification: Record "Tracking Specification";
     begin
@@ -58,8 +71,7 @@ codeunit 50114 "I4C Length Reservation"
 
         ItemLedgerEntry.CalcFields("Reserved Quantity");
 
-        ReserveLengthFromTrackingSpecification(Length, TrackingSpecification, ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity")
-
+        ReserveLengthFromTrackingSpecification(Length, TrackingSpecification, ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity");
     end;
 
     procedure ReserveLengthFromAssemblyHeader(
@@ -110,6 +122,150 @@ codeunit 50114 "I4C Length Reservation"
 
         ReserveLengthFromTrackingSpecification(Length, TrackingSpecification, Length.GetLengthActualInBaseUnits());
 
+    end;
+
+    procedure InitTrackingSpecificationFromSupply(
+        var TrackingSpecification: Record "Tracking Specification";
+        Supply: Record "I4C Supply" temporary)
+    begin
+        TrackingSpecification.InitTrackingSpecification(
+            Supply."Source Type", 
+            Supply."Source Subtype", 
+            Supply."Source ID", 
+            Supply."Source Batch Name",
+            Supply."Source Prod. Order Line",
+            Supply."Source Ref. No.",
+            Supply."Variant Code",
+            Supply."Location Code",
+            Supply."Qty. per UOM");
+
+        TrackingSpecification."Lot No." := Supply."Lot No.";
+    end;
+
+    procedure InitTrackingSpecificationFromLength(
+        var TrackingSpecification: Record "Tracking Specification";
+        SupplyLength: Record "I4C Lengths")
+    var
+        PurchLine: Record "Purchase Line";
+        ProdOrderLine: Record "Prod. Order Line";
+        AssemblyHeader: Record "Assembly Header";
+    begin
+        TrackingSpecification.InitTrackingSpecification(
+            SupplyLength."Source Type", 
+            SupplyLength."Source Subtype", 
+            SupplyLength."Source ID", 
+            SupplyLength."Source Batch Name",
+            SupplyLength."Source Prod. Order Line",
+            SupplyLength."Source Ref. No.",
+            SupplyLength.GetVariantCode(),
+            SupplyLength.GetLocationCode(),
+            SupplyLength.GetQtyPerUOM());
+
+        TrackingSpecification."Lot No." := SupplyLength."Lot No.";
+    end;
+
+    procedure GetQtyAvailableBaseFromSupply(
+        Supply: Record "I4C Supply" temporary): Decimal
+    var
+        ReservEntry : Record "Reservation Entry";
+        ItemLedgerEntry: Record "Item Ledger Entry";
+    begin
+        if Supply."Source Type" = Database::"Item Ledger Entry" then begin
+            ItemLedgerEntry.Get(Supply."Source Ref. No.");
+            ItemLedgerEntry.CalcFields("Reserved Quantity");
+
+            exit(ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity");
+        end;
+
+        ReservEntry.I4CFilterSurplusEntriesFromSupply(
+            Supply."Source Type",
+            Supply."Source Subtype",
+            Supply."Source ID",
+            Supply."Source Ref. No.",
+            false,
+            Supply."Source Batch Name",
+            Supply."Source Prod. Order Line",
+            Supply."Lot No.");
+            
+        ReservEntry.CalcSums(ReservEntry."Quantity (Base)");
+
+        exit(ReservEntry."Quantity (Base)");
+    end;
+
+    procedure GetQtyAvailableBaseFromLength(
+        SupplyLength: Record "I4C Lengths"): Decimal
+    var
+        ReservEntry : Record "Reservation Entry";
+        ItemLedgerEntry: Record "Item Ledger Entry";
+    begin
+        ReservEntry.I4CFilterSurplusEntriesFromSupply(
+            SupplyLength."Source Type",
+            SupplyLength."Source Subtype",
+            SupplyLength."Source ID",
+            SupplyLength."Source Ref. No.",
+            false,
+            SupplyLength."Source Batch Name",
+            SupplyLength."Source Prod. Order Line",
+            SupplyLength."Lot No.");
+        
+        ReservEntry.CalcSums(ReservEntry."Quantity (Base)");
+
+        exit(ReservEntry."Quantity (Base)");
+    end;
+
+    procedure MergeReserveEntriesForSameLot(
+        SupplyReservEntry : Record "Reservation Entry")
+    var
+        SurplusReservEntry: Record "Reservation Entry";
+        BaseEntry: Record "Reservation Entry";
+        TotalQty: Decimal;
+        NoOfSurplusReserveEntries: Integer;
+    begin
+        SurplusReservEntry.I4CFilterSurplusEntriesFromSupply(
+            SupplyReservEntry."Source Type",
+            SupplyReservEntry."Source Subtype",
+            SupplyReservEntry."Source ID",
+            SupplyReservEntry."Source Ref. No.",
+            false,
+            SupplyReservEntry."Source Batch Name",
+            SupplyReservEntry."Source Prod. Order Line",
+            SupplyReservEntry."Lot No.");
+
+        NoOfSurplusReserveEntries := SurplusReservEntry.Count();
+
+        if NoOfSurplusReserveEntries > 1 then begin
+            if SurplusReservEntry.FindSet() then begin
+                BaseEntry.TransferFields(SurplusReservEntry);
+                BaseEntry."Entry No." := 0;
+                TotalQty += SurplusReservEntry."Quantity (Base)";
+                SurplusReservEntry.Delete();
+
+                if SurplusReservEntry.Next() <> 0 then begin
+                    repeat
+                        TotalQty += SurplusReservEntry."Quantity (Base)";
+                        SurplusReservEntry.Delete();
+                    until SurplusReservEntry.Next() = 0;
+                end;
+
+                BaseEntry.Validate("Quantity (Base)", TotalQty);
+                BaseEntry.Insert(true);
+            end;
+            
+        end;
+    end;
+
+    procedure ReserveFromSupplyLength(
+        SupplyLength: Record "I4C Lengths";
+        var SourceLength: Record "I4C Lengths")
+    var
+        TrackingSpecification: Record "Tracking Specification";
+        QtyAvailableBase: Decimal;
+    begin
+        InitTrackingSpecificationFromLength(TrackingSpecification, SupplyLength);
+
+        QtyAvailableBase := GetQtyAvailableBaseFromLength(SupplyLength);
+
+        ReserveLengthFromTrackingSpecification(SourceLength, TrackingSpecification, QtyAvailableBase);
     end;
 
     procedure ReserveLengthFromTrackingSpecification(
@@ -188,8 +344,8 @@ codeunit 50114 "I4C Length Reservation"
     local procedure GetStatusIssue(SourceType: Integer): Enum "I4C Length Status Issue"
     begin
         case SourceType of
-            Database::"Prod. Order Line":
-                exit("I4C Length Status Issue"::ReservedOrdered);
+            Database::"Prod. Order Line",
+            Database::"Purchase Line",
             Database::"Assembly Header":
                 exit("I4C Length Status Issue"::ReservedOrdered);
         end;
@@ -225,21 +381,26 @@ codeunit 50114 "I4C Length Reservation"
         exit(true);
     end;
 
-    procedure CancelReservation(var Length: Record "I4C Lengths")
+    procedure CancelReservation(
+        var Length: Record "I4C Lengths")
     var
-        ReservEntry: Record "Reservation Entry";
         SupplyLength: Record "I4C Lengths";
         OrigLength: Record "I4C Lengths";
-        ReservQty: Decimal;
+        OrigDemandReservEntry: Record "Reservation Entry";
+        DemandReservEntry: Record "Reservation Entry";
+        SupplyReservEntry : Record "Reservation Entry";
     begin
-        if Length.FindLastReservEntryWithLotNo(ReservEntry, Length."Lot No.") then begin
+        if Length.FindLastReservEntryWithLotNo(OrigDemandReservEntry, Length."Lot No.", Length.GetLengthActualInBaseUnits()) then begin
             OrigLength := Length;
-            SupplyLength := GetSupplyLength(ReservEntry);
+            SupplyLength := GetSupplyLength(OrigDemandReservEntry);
 
-            ReservEngineMgt.CloseReservEntry(ReservEntry, false, false);
+            SupplyReservEntry.Get(OrigDemandReservEntry."Entry No.", true);
+            ReservEngineMgt.CancelReservation(OrigDemandReservEntry);
 
-            if ReservEntry.Get(ReservEntry."Entry No.", not ReservEntry.Positive) then
-                ReservEngineMgt.CloseSurplusTrackingEntry(ReservEntry);
+            if DemandReservEntry.Get(OrigDemandReservEntry."Entry No.", false) then
+                ReservEngineMgt.CloseSurplusTrackingEntry(DemandReservEntry);
+
+            MergeReserveEntriesForSameLot(SupplyReservEntry);
 
             Length."Lot No." := '';
             Length."Reservation Entry No" := 0;

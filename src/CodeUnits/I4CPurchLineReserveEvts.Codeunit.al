@@ -7,7 +7,7 @@ codeunit 50142 "I4C Purch. Line-Reserve"
         if not OldReservationEntry.FindLast() then
             exit;                                      
 
-        OldReservationEntry.FilterReservationEntriesForLenItems();
+        OldReservationEntry.I4CFilterReservationEntriesForLenItems();
     end;
 }
  
