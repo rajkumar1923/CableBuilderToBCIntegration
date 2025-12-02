@@ -1,4 +1,4 @@
-codeunit 50152 "I4C Supply Population Mgt"
+codeunit 50132 "I4C Supply Population Mgt"
 {
     procedure PopulateSupply(
         var Supply: Record "I4C Supply" temporary;
@@ -41,8 +41,12 @@ codeunit 50152 "I4C Supply Population Mgt"
     begin
         if ItemLedgerEntry."Entry Type" = ItemLedgerEntry."Entry Type"::Output then
             OrderType := Format(ItemLedgerEntry."Order Type", 0 , 1)
-        else
-            OrderType := Format(ItemLedgerEntry."Document Type", 0 , 1);
+        else begin
+            if ItemLedgerEntry."Document Type" <> ItemLedgerEntry."Document Type"::" " then
+                OrderType := Format(ItemLedgerEntry."Document Type", 0 , 1)
+            else    
+                OrderType := Format(ItemLedgerEntry."Entry Type", 0 , 1);
+        end;
 
         ItemLedgerEntry.CalcFields("Reserved Quantity");
 

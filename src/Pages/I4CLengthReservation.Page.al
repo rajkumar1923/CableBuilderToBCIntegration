@@ -80,8 +80,8 @@ page 50120 "I4C Length Reservation"
 
                     field("Over Delivery Value(Base)"; Rec.GetOverDeliveryValueInBaseUnits())
                     {
-                        Caption = 'Under Delivery Value(Base)';
-                        ToolTip = 'Specifies the under delivery value in item base unit of measure';
+                        Caption = 'Over Delivery Value(Base)';
+                        ToolTip = 'Specifies the over delivery value in item base unit of measure';
                         ApplicationArea = Reservation;
                         DecimalPlaces = 0 : 5;
                     }

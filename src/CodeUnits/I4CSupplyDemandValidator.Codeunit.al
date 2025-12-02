@@ -1,4 +1,4 @@
-codeunit 50151 "I4C Supply-Demand Validator"
+codeunit 50133 "I4C Supply-Demand Validator"
 {
     procedure ValidateSupplyAgainstDemand(
         SupplyLength: Record "I4C Lengths";
