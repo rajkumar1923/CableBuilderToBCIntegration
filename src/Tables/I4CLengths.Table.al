@@ -462,13 +462,17 @@ table 50111 "I4C Lengths"
 
     procedure IsCuttingRequired(): Boolean
     var
+        DemandReservEntry: Record "Reservation Entry";
         ReservEntry: Record "Reservation Entry";
         ReservEntry2: Record "Reservation Entry";
         SurplusReservEntry: Record "Reservation Entry";
         ItemLedgerEntry: Record "Item Ledger Entry";
     begin
-        if (("Reservation Entry No" = 0) or not ReservEntry.Get("Reservation Entry No", true)) then
+        if ("Status Issue" <> "Status Issue"::ReservedPhysical) and ("Status Issue" <> "Status Issue"::ReservedOrdered) then
             exit(false);
+        
+        FindLastReservEntryWithLotNo(DemandReservEntry, "Lot No.");
+        ReservEntry.Get(DemandReservEntry."Entry No.", true);
 
         case ReservEntry."Source Type" of
             Database::"Item Ledger Entry":

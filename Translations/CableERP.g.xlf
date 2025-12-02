@@ -709,12 +709,12 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Length Reservation - Control Over Delivery Value - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 2272552598 - Control 1565599223 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Specifies the under delivery value in item base unit of measure</source>
+          <source>Specifies the over delivery value in item base unit of measure</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Length Reservation - Control Over Delivery Value(Base) - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 2272552598 - Control 1565599223 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Under Delivery Value(Base)</source>
+          <source>Over Delivery Value(Base)</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page I4C Length Reservation - Control Over Delivery Value(Base) - Property Caption</note>
         </trans-unit>
