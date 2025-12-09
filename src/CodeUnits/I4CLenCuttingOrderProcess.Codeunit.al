@@ -108,7 +108,7 @@ codeunit 50127 "I4C Len Cutting Order Process"
             repeat
                 if LengthRec.get(OutputRec."Length Entry No.") then begin
                     if GetReservedItemLedger(LengthRec) then begin
-                        LengthReservation.CancelReservation(LengthRec);
+                        LengthReservation.CancelReservation(LengthRec, false);
                         BomReservation.CreateReservationEntryForAssemblyLine(ItemLedgerEntry, AsmLine, LengthRec."Length Actual");
 
                     end;

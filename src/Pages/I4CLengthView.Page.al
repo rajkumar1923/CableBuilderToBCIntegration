@@ -138,7 +138,9 @@ page 50100 "I4C Length View"
                     NewOverDelivery: Integer;
                     SelectedLengths: Record "I4C Lengths";
                     EditPage: Page "I4C Edit Lengths";
-
+                    IsReservationBroken: Boolean;
+                    DemandLength: Record "I4C Lengths";
+                    LengthUpdateHdlr: Codeunit "I4C Length Update Handler";
                 begin
 
                     if (editPage.RunModal() = Action::OK) then begin
@@ -161,6 +163,8 @@ page 50100 "I4C Length View"
                                     if ShouldUpdateLength then begin
                                         SelectedLengths.Validate("Length In order Unit", NewLength);
                                         SelectedLengths.Validate("Length Actual", NewLength);
+
+                                        IsReservationBroken := LengthUpdateHdlr.ValidateAndBreakReservationForDemand(SelectedLengths, DemandLength);
                                     end;
 
 
@@ -172,6 +176,9 @@ page 50100 "I4C Length View"
 
                                     SelectedLengths.Modify(true);
                                 end;
+
+                                if IsReservationBroken then
+                                    LengthUpdateHdlr.ReserveFromSupplyLength(SelectedLengths, DemandLength);
 
                             until SelectedLengths.Next() = 0;
                     end;

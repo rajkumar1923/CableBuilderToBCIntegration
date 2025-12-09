@@ -4,7 +4,8 @@ codeunit 50115 "I4C Length Cutting Processor"
     // PUBLIC ENTRY POINTS
     // =======================
     procedure GetNewLotForLength(
-        var LengthRec: Record "I4C Lengths"
+        var ItemNo: Code[20];
+        var LotNo: Code[50]
     ): Code[50]
     var
         LotCounter: Integer;
@@ -12,14 +13,14 @@ codeunit 50115 "I4C Length Cutting Processor"
         NewLotNo: Code[50];
     begin
         // Base lot number without suffix
-        BaseLotNo := LengthRec."Lot No.";
+        BaseLotNo := LotNo;
         LotCounter := 1;
 
         repeat
             // Format: BaseLotNo-001, BaseLotNo-002, ...
             NewLotNo := BaseLotNo + '-' + Format(LotCounter).PadLeft(3, '0');
 
-            if not IsLotUsed(LengthRec."Item No.", NewLotNo) then
+            if not IsLotUsed(ItemNo, NewLotNo) then
                 exit(NewLotNo); // Return as soon as unused lot found
 
             LotCounter += 1;
@@ -35,6 +36,7 @@ codeunit 50115 "I4C Length Cutting Processor"
         exit(IsLotUsedInItemLedgerEntry(ItemNo, LotNo)
             or IsLotUsedInReservationEntry(ItemNo, LotNo)
             or IsLotUsedInLenCuttingOutputLen(ItemNo, LotNo)
+            or IsLotUsedInRelatedItemCuttingOutput(ItemNo, LotNo)
             or DictLenToNewLot.Values.Contains(LotNo));
     end;
 
@@ -62,7 +64,7 @@ codeunit 50115 "I4C Length Cutting Processor"
                     continue;
 
                 // If your UI doesn’t supply a pre-chosen new lot, we generate it
-                NewLotNo := GetNewLotForLength(Lengths);
+                NewLotNo := GetNewLotForLength(Lengths."Item No.", Lengths."Lot No.");
 
                 ProcessOneLength(
                     Lengths,
@@ -148,7 +150,7 @@ codeunit 50115 "I4C Length Cutting Processor"
                 if Cut."Output Lot No." <> '' then
                     NewLotNo := Cut."Output Lot No."
                 else
-                    NewLotNo := GetNewLotForLength(LengthRec);
+                    NewLotNo := GetNewLotForLength(LengthRec."Item No.", LengthRec."Lot No.");
 
                 ProcessOneLength(
                     LengthRec,
@@ -191,7 +193,7 @@ codeunit 50115 "I4C Length Cutting Processor"
         TrackOldLot(LengthRec);
 
         // Unreserve the original length (your existing behavior)
-        LengthReservation.CancelReservation(LengthRec);
+        LengthReservation.CancelReservation(LengthRec,false);
     end;
 
 
@@ -410,6 +412,22 @@ codeunit 50115 "I4C Length Cutting Processor"
         LenCuttingOutputLen.SetRange("Output Lot No.", LotNo);
 
         if LenCuttingOutputLen.FindFirst() then
+            exit(true); // Lot is assigned in some open document
+
+        exit(false); // Lot is not assigned
+    end;
+
+    local procedure IsLotUsedInRelatedItemCuttingOutput(
+        ItemNo: Code[20];
+        LotNo: Code[50]): Boolean
+    var
+        RelatedItemOutput: Record "I4C Related Item Output";
+    begin
+        Clear(RelatedItemOutput);
+        RelatedItemOutput.SetRange("Item No.", ItemNo);
+        RelatedItemOutput.SetRange("Output Lot No.", LotNo);
+
+        if RelatedItemOutput.FindFirst() then
             exit(true); // Lot is assigned in some open document
 
         exit(false); // Lot is not assigned
