@@ -25,6 +25,7 @@ page 50147 "I4C Cable Parameters"
 
                 field("Cutting Item No."; Rec."Cutting Item No.")
                 {
+                    Caption = 'Cutting template item';
                     ApplicationArea = All;
                 }
 

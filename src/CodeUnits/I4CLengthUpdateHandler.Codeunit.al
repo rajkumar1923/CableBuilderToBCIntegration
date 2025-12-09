@@ -197,7 +197,7 @@ codeunit 50112 "I4C Length Update Handler"
         if SourceLength.FindSet() then begin
 
             if not CheckTolerance(SourceLength, AsmHeaderLength) then begin
-                LengthReservation.CancelReservation(SourceLength);
+                LengthReservation.CancelReservation(SourceLength, false);
             end;
         end;
     end;
@@ -214,7 +214,7 @@ codeunit 50112 "I4C Length Update Handler"
         if SourceLength.FindSet() then begin
 
             if not CheckTolerance(SourceLength, ProdOrderLineLength) then begin
-                LengthReservation.CancelReservation(SourceLength);
+                LengthReservation.CancelReservation(SourceLength, false);
             end
         end;
     end;
@@ -233,12 +233,12 @@ codeunit 50112 "I4C Length Update Handler"
     [EventSubscriber(ObjectType::Table, Database::"I4C Lengths", 'OnAfterDeleteEvent', '', true, true)]
     local procedure OnAfterDelete(var Rec: Record "I4C Lengths"; RunTrigger: Boolean)
     var
-        DemandLength : Record "I4C Lengths";
+        DemandLength: Record "I4C Lengths";
         SupplyCopy: Record "I4C Lengths";
     begin
         if Rec.IsTemporary() or not RunTrigger then
             exit;
-        
+
         SupplyCopy := Rec;
 
         // Simulate the supply after deletion (qty = 0). Rec still has old qty, so we use a copy with Length Actual = 0
@@ -247,7 +247,7 @@ codeunit 50112 "I4C Length Update Handler"
         SupplyCopy."Length Actual" := 0;
 
         ValidateAndBreakReservationForDemand(SupplyCopy, DemandLength);
-        
+
         DeleteReservEntry(Rec);
 
         updateQuantityForParent(Rec);
@@ -262,19 +262,16 @@ codeunit 50112 "I4C Length Update Handler"
         if Rec.IsTemporary() or not RunTrigger then
             exit;
 
-        IsReservationBroken := ValidateAndBreakReservationForDemand(Rec, DemandLength);
 
         ModifyReservEntry(Rec);
 
         updateQuantityForParent(Rec);
 
-        if IsReservationBroken then
-            ReserveFromSupplyLength(Rec, DemandLength);
     end;
 
     procedure ValidateAndBreakReservationForDemand(
         SupplyLength: Record "I4C Lengths";
-        var DemandLength:Record "I4C Lengths"): Boolean
+        var DemandLength: Record "I4C Lengths"): Boolean
     var
         SupplyDemandValidator: Codeunit "I4C Supply-Demand Validator";
         LengthReservation: Codeunit "I4C Length Reservation";
@@ -282,9 +279,8 @@ codeunit 50112 "I4C Length Update Handler"
         if SupplyLength.IsIssue() then
             exit;
 
-        if SupplyDemandValidator.ValidateSupplyAgainstDemand(SupplyLength, DemandLength) then
-        begin
-            LengthReservation.CancelReservation(DemandLength);
+        if SupplyDemandValidator.ValidateSupplyAgainstDemand(SupplyLength, DemandLength) then begin
+            LengthReservation.CancelReservation(DemandLength, false);
             exit(true);
         end;
 
@@ -293,7 +289,7 @@ codeunit 50112 "I4C Length Update Handler"
 
     procedure ReserveFromSupplyLength(
         SupplyLength: Record "I4C Lengths";
-        var DemandLength:Record "I4C Lengths" )
+        var DemandLength: Record "I4C Lengths")
     var
         LengthReservation: Codeunit "I4C Length Reservation";
     begin
@@ -303,6 +299,7 @@ codeunit 50112 "I4C Length Update Handler"
         if (DemandLength.IsIssue()) then
             LengthReservation.ReserveFromSupplyLength(SupplyLength, DemandLength);
     end;
+
     var
         ReservEngMgmt: Codeunit "Reservation Engine Mgt.";
 }

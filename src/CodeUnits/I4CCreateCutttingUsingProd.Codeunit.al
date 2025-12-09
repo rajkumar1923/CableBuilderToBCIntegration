@@ -270,7 +270,7 @@ codeunit 50149 "I4C Cutting Using Prod"
                 ItemLedgerEntry := GetItemLedgerEntryFromOutputLen(OutputLen);
 
                 if DemandLength.Get(OutputLen."Length Entry No.") then begin
-                    LengthReservation.CancelReservation(DemandLength);
+                    LengthReservation.CancelReservation(DemandLength, false);
                 end;
 
                 LengthReservation.CreateReservationForProdLineComponent(ItemLedgerEntry, ProdOrderComponent);
@@ -287,12 +287,14 @@ codeunit 50149 "I4C Cutting Using Prod"
         ItemLegerEntry: Record "Item Ledger Entry";
         SourceLength: Record "I4C Lengths";
         ReservEntry: Record "Reservation Entry";
+        SupplyReservEntry: Record "Reservation Entry";
     begin
         if SourceLength.Get(OutputLen."Length Entry No.") then begin
-            if ReservEntry.Get(SourceLength."Reservation Entry No", true) then begin
-                ItemLegerEntry.Get(ReservEntry."Source Ref. No.");
-
-                exit(ItemLegerEntry);
+            if SourceLength.FindLastReservEntryWithLotNo(ReservEntry, SourceLength."Lot No.") then begin
+                if SupplyReservEntry.Get(ReservEntry."Entry No.", true) then begin
+                    if ItemLegerEntry.Get(SupplyReservEntry."Source Ref. No.") then
+                        exit(ItemLegerEntry);
+                end;
             end;
         end;
     end;

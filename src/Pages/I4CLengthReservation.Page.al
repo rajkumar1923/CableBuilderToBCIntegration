@@ -185,7 +185,7 @@ page 50120 "I4C Length Reservation"
                             if Lengths.FindLastReservEntryWithLotNo(DemandReservEntry, Lengths."Lot No.", Lengths.GetLengthActualInBaseUnits()) then
                                 SupplyReservEntry.Get(DemandReservEntry."Entry No.", true);
 
-                            LengthReservation.CancelReservation(Lengths);
+                            LengthReservation.CancelReservation(Lengths, true);
                             CurrPage.Inventory.Page.UpdateSupplyAfterUnreservation(SupplyReservEntry);
 
                         until Lengths.Next() = 0;
