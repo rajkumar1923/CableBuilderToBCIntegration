@@ -10,6 +10,7 @@ codeunit 50149 "I4C Cutting Using Prod"
 
         InputLen.Reset();
         InputLen.SetRange("Session Id", SessionId);
+        InputLen.SetRange(Selected, true);
 
         if InputLen.FindSet() then
             repeat
