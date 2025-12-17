@@ -82,10 +82,10 @@ page 50124 "I4C RelatedItem Reserve Std"
             {
 
             }
-            // actionref(CancelReserve_prompted; CancelReserve)
-            // {
+            actionref(CancelReserve_prompted; CancelReserve)
+            {
 
-            // }
+            }
             actionref(ItemTrackingLines_prompted; ItemTrackingLines)
             {
 
@@ -123,7 +123,7 @@ page 50124 "I4C RelatedItem Reserve Std"
 
                     RecRef.GetTable(Rec);
 
-                    Builder.BuildForContextForNonLengthRelatedCutting(SessionId, RecRef, SupplyRec);
+                    Builder.BuildContextForNonLengthRelatedCutting(SessionId, RecRef, SupplyRec);
 
                     case CableParam."Cutting order creation" of
                         "I4C Cutting order creation"::"Production Orders":
@@ -140,37 +140,36 @@ page 50124 "I4C RelatedItem Reserve Std"
                 end;
             }
 
-            // action(CancelReserve)
-            // {
-            //     Enabled = CurrentRecordReserved;
-            //     ApplicationArea = Reservation;
-            //     Caption = 'Cancel Reservation';
-            //     Image = Cancel;
-            //     ToolTip = 'Cancel the reservation for selected length.';
-            //     Scope = Repeater;
+            action(CancelReserve)
+            {
+                Enabled = CurrentRecordReserved;
+                ApplicationArea = Reservation;
+                Caption = 'Cancel Reservation';
+                Image = Cancel;
+                ToolTip = 'Cancel the reservation for selected length.';
+                Scope = Repeater;
 
-            //     trigger OnAction()
-            //     var
-            //         LengthReservation: Codeunit "I4C Length Reservation";
-            //         ReservEntry: Record "Reservation Entry";
-            //     begin
+                trigger OnAction()
+                var
+                    ReservEntry: Record "Reservation Entry";
+                    ReservEngineMgt: Codeunit "Reservation Engine Mgt.";
+                begin
+                    ReservEntry.Reset();
+                    ReservEntry.SetSourceFilter(
+                                        Database::"Sales Line",
+                                        Rec."Document Type".AsInteger(),
+                                        Rec."Document No.",
+                                        Rec."Line No.",
+                                        false);
 
-            //         // if ReservEntry.Find('-') then
-            //         //         repeat
-            //         //             ReservEntry.TestField("Reservation Status", Rec."Reservation Status"::Reservation);
-            //         //             ReservEntry.TestField("Disallow Cancellation", false);
-            //         //             OnCancelReservationOnBeforeConfirm(ReservEntry);
-            //         //             if Confirm(
-            //         //                  CancelReservationQst, false, ReservEntry."Quantity (Base)",
-            //         //                  ReservEntry."Item No.", ReservEngineMgt.CreateForText(Rec),
-            //         //                  ReservEngineMgt.CreateFromText(Rec))
-            //         //             then begin
-            //         //                 ReservEngineMgt.CancelReservation(ReservEntry);
-            //         //                 Commit();
-            //         //             end;
-            //         //         until ReservEntry.Next() = 0;
-            //     end;
-            // }
+                    ReservEntry.SetRange("Reservation Status", ReservEntry."Reservation Status"::Reservation);
+
+                    if ReservEntry.Find('-') then
+                        repeat
+                            ReservEngineMgt.CancelReservation(ReservEntry);
+                        until ReservEntry.Next() = 0;
+                end;
+            }
 
             action("Reservation Entries")
             {
@@ -236,8 +235,6 @@ page 50124 "I4C RelatedItem Reserve Std"
     end;
 
     var
-        statusStyle: Text;
         currentRecordReserved: Boolean;
-        isLengthItem: Boolean;
         SessionId: Guid;
 }
