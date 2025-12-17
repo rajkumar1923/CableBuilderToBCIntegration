@@ -118,6 +118,33 @@ pageextension 50111 "I4C SalesOrderSubForm Ext" extends "Sales Order Subform"
                 end;
             }
 
+            action(RelatedItemReservation)
+            {
+                Caption = 'Related Item Reservation';
+                ToolTip = '';
+                Image = ItemReservation;
+                ApplicationArea = All;
+
+                trigger OnAction()
+                var
+                    Lengths: Record "I4C Lengths";
+                begin
+                    if not (Rec.GetItem()."I4C Is Length Item") then begin
+                        PAGE.Run(PAGE::"I4C RelatedItem Reserve Std", Rec);
+                    end
+                    else begin
+                        Lengths.Reset();
+                        Lengths.SetRange("Source Type", Database::"Sales Line");
+                        Lengths.SetRange("Source SystemId", Rec.SystemId);
+                        Lengths.SetFilter("Status Issue", '<>%1', "I4C Length Status Issue"::Shipped);
+
+                        if Lengths.FindSet() then begin
+                            PAGE.Run(PAGE::"I4C RelatedItem Reserve Len", Lengths);
+                        end;
+                    end;
+
+                end;
+            }
         }
     }
 

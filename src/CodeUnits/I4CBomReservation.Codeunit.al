@@ -21,6 +21,75 @@ codeunit 50143 "I4C Bom reservation"
         CreateReservationEntries(AssemblyLine, ItemLedgerEntry, TempReservationEntry, QtyToAssignBase, ReservQuantity);
     end;
 
+    procedure CreateReservationEntryForAssemblyLineUsingSupplyRec(
+    var SupplyRec: Record "I4C Supply";
+    var AssemblyLine: Record "Assembly Line";
+    var ReservQuantity: Decimal)
+    var
+        QtyToAssignBase: Decimal;
+        ReservQuantityBase: Decimal;
+        TempReservationEntry: Record "Reservation Entry";
+    begin
+
+        ReservQuantityBase := AssemblyLine.CalcBaseQty(ReservQuantity, AssemblyLine.FieldCaption(Quantity), AssemblyLine.FieldCaption("Quantity (Base)"));
+        QtyToAssignBase := CalculateQuantityToAssignUsingSupplyRec(SupplyRec, ReservQuantityBase);
+
+        if QtyToAssignBase = 0 then
+            exit;
+
+        TempReservationEntry := BuildTempReservationEntryUsingSupplyRec(SupplyRec);
+
+        CreateReservationEntriesUsingSupplyRec(AssemblyLine, SupplyRec, TempReservationEntry, QtyToAssignBase, ReservQuantity);
+    end;
+
+    local procedure CalculateQuantityToAssignUsingSupplyRec(
+        var SupplyRec: Record "I4C Supply";
+        var QtyToAssignBase: Decimal): Decimal;
+    var
+        AvailableQty: Decimal;
+        UnitOfMeasureManagement: Codeunit "Unit of Measure Management";
+        LengthReservation: Codeunit "I4C Length Reservation";
+    begin
+        AvailableQty := LengthReservation.GetQtyAvailableBaseFromSupply(SupplyRec);
+
+        if (AvailableQty >= QtyToAssignBase) then
+            exit(QtyToAssignBase)
+        else
+            exit(AvailableQty);
+    end;
+
+    local procedure BuildTempReservationEntryUsingSupplyRec(var SupplyRec: Record "I4C Supply"): Record "Reservation Entry"
+    var
+        TempReservationEntry: Record "Reservation Entry";
+    begin
+        TempReservationEntry."Lot No." := SupplyRec."Lot No.";
+        TempReservationEntry."Location Code" := SupplyRec."Location Code";
+        exit(TempReservationEntry);
+    end;
+
+    local procedure CreateReservationEntriesUsingSupplyRec(
+        AssemblyLine: Record "Assembly Line";
+        var SupplyRec: Record "I4C Supply";
+        var TempReservationEntry: Record "Reservation Entry";
+        QtyToAssignBase: Decimal;
+        ReservQuantity: Decimal)
+    var
+        TempTrackingSpecification: Record "Tracking Specification" temporary;
+        UnitOfMeasureManagement: Codeunit "Unit of Measure Management";
+        CreateReservEntry: Codeunit "Create Reserv. Entry";
+        AssemblyLineReserve: Codeunit "Assembly Line-Reserve";
+        LengthReservation: Codeunit "I4C Length Reservation";
+    begin
+
+        LengthReservation.InitTrackingSpecificationFromSupply(TempTrackingSpecification, SupplyRec);
+
+
+        AssemblyLineReserve.SetBinding("Reservation Binding"::"Order-to-Order");
+        AssemblyLineReserve.CreateReservationSetFrom(TempTrackingSpecification);
+
+        AssemblyLineReserve.CreateReservation(AssemblyLine, TempReservationEntry.Description, 0D, ReservQuantity, QtyToAssignBase, TempReservationEntry);
+    end;
+
     local procedure CalculateQuantityToAssign(
         var ItemLedgerEntry: Record "Item Ledger Entry";
         var QtyToAssignBase: Decimal): Decimal;

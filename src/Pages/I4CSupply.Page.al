@@ -56,7 +56,7 @@ page 50143 "I4C Supply"
     }
 
     procedure PopulateSupplyList(
-        ItemNo: Code[20]; 
+        ItemNo: Code[20];
         Location: Code[10];
         ShipmentDate: Date)
     var
@@ -66,11 +66,42 @@ page 50143 "I4C Supply"
         Rec.Reset();
         Rec.DeleteAll();
         Clear(Rec);
-        Item.Get(ItemNo);
-        Supply.PopulateSupply(Rec, Item, Location, ShipmentDate);
 
-        if Rec.FindFirst() then
-            CurrPage.Update(false);
+        if Item.Get(ItemNo) then begin
+            Supply.PopulateSupply(Rec, Item, Location, ShipmentDate);
+
+            if Rec.FindFirst() then
+                CurrPage.Update(false);
+        end;
+    end;
+
+    procedure PopulateSupplyListForRelatedItems(
+        ItemNo: Code[20];
+        Location: Code[10];
+        ShipmentDate: Date)
+    var
+        Supply: Codeunit "I4C Supply Population Mgt";
+        Item: Record "Item";
+        RelatedItems: Record "I4C Related Items";
+    begin
+        Rec.Reset();
+        Rec.DeleteAll();
+        Clear(Rec);
+
+        RelatedItems.Reset();
+        RelatedItems.SetRange("Item No.", ItemNo);
+
+        if RelatedItems.FindSet() then begin
+            repeat
+                if Item.Get(RelatedItems."Related Item No.") then begin
+                    Supply.PopulateSupply(Rec, Item, Location, ShipmentDate);
+                end;
+            until RelatedItems.Next() = 0;
+
+            if Rec.FindFirst() then
+                CurrPage.Update(false);
+        end;
+
     end;
 
     procedure FilterSuppliesForDemand(
@@ -98,26 +129,25 @@ page 50143 "I4C Supply"
         NextSupplyEntryNo: Integer;
     begin
         UserView := Rec.GetView(false);
-        
+
         ClearFilterGroups();
 
         if Rec.FindFromReservEntry(ReservEntry) then begin
             Rec.RefreshQty();
-        end else
-        begin
+        end else begin
             ClearFilterGroups();
-            
+
             if Rec.FindLast() then
                 NextSupplyEntryNo += Rec."Entry No."
             else
                 NextSupplyEntryNo := 1;
-            
+
             Supply.InsertSupplyFromReservEntry(NextSupplyEntryNo, Rec, ReservEntry);
         end;
 
         Rec.SetView(UserView);
         Rec.FindSet();
-    end;   
+    end;
 
     local procedure ClearFilterGroups()
     begin
