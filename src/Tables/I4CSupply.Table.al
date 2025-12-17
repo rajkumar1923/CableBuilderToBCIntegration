@@ -26,7 +26,7 @@ table 50147 "I4C Supply"
         {
             Caption = 'Source Type';
         }
-        
+
         field(5; "Source Subtype"; Option)
         {
             Caption = 'Source Subtype';
@@ -97,7 +97,7 @@ table 50147 "I4C Supply"
         key(PK; "Entry No.") { Clustered = true; }
 
         key(Identification;
-                "Source Type",
+        "Source Type",
                 "Source Subtype",
                 "Source ID",
                 "Source Ref. No.",
@@ -109,11 +109,11 @@ table 50147 "I4C Supply"
     }
 
     procedure InitSourceFields(
-        SourceType: Integer; 
-        SourceSubtype: Option; 
-        SourceID: Code[20]; 
-        SourceRefNo: Integer; 
-        SourceBatchName: Code[10]; 
+        SourceType: Integer;
+        SourceSubtype: Option;
+        SourceID: Code[20];
+        SourceRefNo: Integer;
+        SourceBatchName: Code[10];
         SourceProdOrderLine: Integer;
         LotNo: Code[50])
     begin
@@ -127,16 +127,16 @@ table 50147 "I4C Supply"
     end;
 
     procedure SetSourceFilter(
-        SourceType: Integer; 
-        SourceSubtype: Option; 
-        SourceID: Code[20]; 
-        SourceRefNo: Integer; 
+        SourceType: Integer;
+        SourceSubtype: Option;
+        SourceID: Code[20];
+        SourceRefNo: Integer;
         SourceKey: Boolean)
     begin
         if SourceKey then
             SetCurrentKey(
                 "Source ID",
-                "Source Ref. No.", 
+                "Source Ref. No.",
                 "Source Type",
                 "Source Subtype",
                 "Source Batch Name",
@@ -148,13 +148,13 @@ table 50147 "I4C Supply"
             SetRange("Source Subtype", SourceSubtype);
 
         SetRange("Source ID", SourceID);
-        
+
         if SourceRefNo >= 0 then
             SetRange("Source Ref. No.", SourceRefNo);
     end;
 
     procedure SetSourceFilter(
-        SourceBatchName: Code[10]; 
+        SourceBatchName: Code[10];
         SourceProdOrderLine: Integer)
     begin
         SetRange("Source Batch Name", SourceBatchName);
@@ -164,12 +164,12 @@ table 50147 "I4C Supply"
     procedure RefreshQty()
     var
         Supply: Codeunit "I4C Supply Population Mgt";
-        ItemLedgerEntry : Record "Item Ledger Entry";
-        ReservEntry : Record "Reservation Entry";
+        ItemLedgerEntry: Record "Item Ledger Entry";
+        ReservEntry: Record "Reservation Entry";
     begin
         case Rec."Source Type" of
             Database::"Item Ledger Entry":
-                begin 
+                begin
                     ItemLedgerEntry.Get(Rec."Source Ref. No.");
 
                     Rec."Remaining Quantity" := ItemLedgerEntry."Remaining Quantity";
@@ -180,7 +180,7 @@ table 50147 "I4C Supply"
             Database::"Prod. Order Line",
             Database::"Assembly Header":
                 begin
-                    ReservEntry.I4CFilterSurplusEntriesFromSupply(
+                    ReservEntry.I4CFilterSurplusEntries(
                         Rec."Source Type",
                         Rec."Source Subtype",
                         Rec."Source ID",
@@ -189,25 +189,25 @@ table 50147 "I4C Supply"
                         Rec."Source Batch Name",
                         Rec."Source Prod. Order Line",
                         Rec."Lot No.");
-                
+
                     if ReservEntry.FindFirst() then begin
                         Rec.ComputeQuantitiesFromReservEntry(
-                            ReservEntry, 
-                            Rec."Remaining Quantity", 
-                            Rec."Reserved Quantity", 
+                            ReservEntry,
+                            Rec."Remaining Quantity",
+                            Rec."Reserved Quantity",
                             Rec."Available Quantity");
 
                         Rec.Modify(false);
                     end
                     else
                         Rec."Available Quantity" := 0;
-                        Rec."Reserved Quantity" := Rec."Remaining Quantity" - Rec."Available Quantity";
-                        Rec.Modify(false);
+                    Rec."Reserved Quantity" := Rec."Remaining Quantity" - Rec."Available Quantity";
+                    Rec.Modify(false);
                 end;
         end;
     end;
 
-    
+
     procedure InsertSupply(
         NextEntryNo: Integer;
         OrderType: Text[40];
@@ -235,14 +235,14 @@ table 50147 "I4C Supply"
         "Document No" := DocumentNo;
 
         InitSourceFields(
-            SourceType, 
-            SourceSubtype, 
-            SourceID, 
-            SourceRefNo, 
-            SourceBatchName, 
-            SourceProdOrderLine, 
+            SourceType,
+            SourceSubtype,
+            SourceID,
+            SourceRefNo,
+            SourceBatchName,
+            SourceProdOrderLine,
             LotNo);
-        
+
         "Item No." := ItemNo;
 
         "Location Code" := LocationCode;
@@ -257,17 +257,17 @@ table 50147 "I4C Supply"
     end;
 
     procedure FindFromReservEntry(
-        ReservEntry: Record "Reservation Entry") : Boolean
+        ReservEntry: Record "Reservation Entry"): Boolean
     begin
         Rec.SetSourceFilter(
-            ReservEntry."Source Type", 
-            ReservEntry."Source Subtype", 
-            ReservEntry."Source ID", 
-            ReservEntry."Source Ref. No.", 
+            ReservEntry."Source Type",
+            ReservEntry."Source Subtype",
+            ReservEntry."Source ID",
+            ReservEntry."Source Ref. No.",
             false);
 
         Rec.SetSourceFilter(
-            ReservEntry."Source Batch Name", 
+            ReservEntry."Source Batch Name",
             ReservEntry."Source Prod. Order Line");
 
         Rec.SetRange("Lot No.", ReservEntry."Lot No.");
@@ -275,7 +275,7 @@ table 50147 "I4C Supply"
         exit(Rec.FindFirst());
     end;
 
-    
+
     procedure ComputeQuantitiesFromReservEntry(
         ReservEntry: Record "Reservation Entry";
         var TotalQty: Decimal;

@@ -30,7 +30,7 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
                 Child."Length Entry No." := LengthRec."Entry No.";
                 Child."Cut Length" := LengthRec."Length Actual";
                 Child."Location Code" := LengthRec.GetLocationCode();
-                Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(LengthRec); // or suggest via your GetNewLotForLength(Len)
+                Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(LengthRec."Item No.", LengthRec."Lot No."); // or suggest via your GetNewLotForLength(Len)
                 Child."Under Delivery" := LengthRec.GetUnderDeliveryValue();
                 Child."Over Delivery" := LengthRec.GetOverDeliveryValue();
                 Child.Selected := true;
@@ -81,7 +81,7 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
             Child."Length Entry No." := Lengths."Entry No.";
             Child."Cut Length" := Lengths."Length Actual";
             Child."Location Code" := Lengths.GetLocationCode();
-            Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(Lengths); // or suggest via your GetNewLotForLength(Len)
+            Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(Lengths."Item No.", Lengths."Lot No."); // or suggest via your GetNewLotForLength(Len)
             Child."Under Delivery" := Lengths.GetUnderDeliveryValue();
             Child."Over Delivery" := Lengths.GetOverDeliveryValue();
             Child.Selected := true;
@@ -112,10 +112,90 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
         end;
     end;
 
+    procedure BuildForContextForRelatedCutting(SessionId: Guid; var Lengths: Record "I4C Lengths"; var SupplyRec: Record "I4C Supply")
+    var
+        Child: Record "I4C Related Item Output";
+        CuttingProcessor: Codeunit "I4C Length Cutting Processor";
+        AvailableQty: Decimal;
+    begin
+        ClearSession(SessionId);
+        AvailableQty := SupplyRec."Available Quantity";
+
+        repeat
+            // Child row
+            if AvailableQty - Lengths."Length Actual" < 0 then
+                break;
+
+            AvailableQty -= Lengths."Length Actual";
+
+            Child.Init();
+            Child."Entry No." := 0;
+            Child."Session Id" := SessionId;
+            Child."Item No." := Lengths."Item No.";
+            Child."Input Lot No." := SupplyRec."Lot No.";
+            Child."Length Entry No." := Lengths."Entry No.";
+            Child."Cut Length" := Lengths."Length Actual";
+            Child."Location Code" := Lengths.GetLocationCode();
+            Child."Output Lot No." := CuttingProcessor.GetNewLotForLength(Lengths."Item No.", SupplyRec."Lot No."); // or suggest via your GetNewLotForLength(Len)
+            Child."Under Delivery" := Lengths.GetUnderDeliveryValue();
+            Child."Over Delivery" := Lengths.GetOverDeliveryValue();
+
+
+            Child.Insert(true);
+
+        until Lengths.Next() = 0;
+    end;
+
+    procedure BuildForContextForNonLengthRelatedCutting(SessionId: Guid; RecRef: RecordRef; var SupplyRec: Record "I4C Supply")
+    var
+        Child: Record "I4C Related Item Output";
+        CuttingProcessor: Codeunit "I4C Length Cutting Processor";
+        AvailableQty: Decimal;
+    begin
+
+        case RecRef.Number() of
+            Database::"Sales Line":
+                BuildForContextUsingSales(SessionId, RecRef, SupplyRec);
+
+        end;
+    end;
+
+    local procedure BuildForContextUsingSales(SessionId: Guid; RecRef: RecordRef; var SupplyRec: Record "I4C Supply")
+    var
+        Child: Record "I4C Related Item Output";
+        SalesLine: Record "Sales Line";
+        NoSeries: Codeunit "No. Series";
+    begin
+        // Child row
+        RecRef.SetTable(SalesLine);
+
+        ClearSession(SessionId);
+
+        Child.Init();
+        Child."Entry No." := 0;
+        Child."Session Id" := SessionId;
+        Child."Item No." := SalesLine."No.";
+        Child."Input Lot No." := SupplyRec."Lot No.";
+        Child."Cut Length" := SalesLine."Quantity (Base)" - SalesLine."Reserved Qty. (Base)";
+        Child."Location Code" := SalesLine."Location Code";
+
+        Child."Source Type" := Database::"Sales Line";
+        Child."Source ID" := SalesLine."Document No.";
+        Child."Source Ref. No." := SalesLine."Line No.";
+        Child."Source SystemId" := SalesLine.SystemId;
+
+        // if SalesLine.GetItem()."Item Tracking Code" <> '' then begin
+        //     Child."Output Lot No." := NoSeries.GetNextNo(SalesLine.GetItem()."Lot Nos.");
+        // end;
+
+        Child.Insert(true);
+    end;
+
     procedure ClearSession(SessionId: Guid)
     var
         Parent: Record "I4C Len Cutting Input Len";
         Child: Record "I4C Len Cutting Output Len";
+        RelatedChild: Record "I4C Related Item Output";
     begin
         Parent.Reset();
         Parent.SetRange("Session Id", SessionId);
@@ -128,6 +208,12 @@ codeunit 50116 "I4C Len Cutting Buffer Builder"
 
         if not Child.IsEmpty() then
             Child.DeleteAll();
+
+        RelatedChild.Reset();
+        RelatedChild.SetRange("Session Id", SessionId);
+
+        if not RelatedChild.IsEmpty() then
+            RelatedChild.DeleteAll();
     end;
 
     // Small helper to split our composite key

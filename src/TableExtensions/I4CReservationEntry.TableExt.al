@@ -12,9 +12,9 @@ tableextension 50143 "I4C Reservation Entry Ext" extends "Reservation Entry"
 
         if IsLengthItem then begin
             FilterText := '';
-            First:= true;
+            First := true;
             Lengths.SetSourceFilter(Rec."Source Type", Rec."Source Subtype", Rec."Source ID", Rec."Source Ref. No.", false);
-            Lengths.SetRange(Post, true); 
+            Lengths.SetRange(Post, true);
 
             if Lengths.FindSet() then
                 repeat
@@ -41,21 +41,21 @@ tableextension 50143 "I4C Reservation Entry Ext" extends "Reservation Entry"
         exit(RecRef.Caption);
     end;
 
-    procedure I4CFilterSurplusEntriesFromSupply(
-        SourceType: Integer; 
+    procedure I4CFilterSurplusEntries(
+        SourceType: Integer;
         SourceSubtype: Integer;
         SourceID: Code[20];
         SourceRefNo: Integer;
         SourceKey: Boolean;
-        SourceBatchName: Code[10]; 
+        SourceBatchName: Code[10];
         SourceProdOrderLine: Integer;
         LotNo: Code[50])
     begin
         Rec.Reset();
         Rec.SetSourceFilter(
-            SourceType, 
-            SourceSubtype, 
-            SourceID, 
+            SourceType,
+            SourceSubtype,
+            SourceID,
             SourceRefNo,
             false);
 
@@ -63,12 +63,13 @@ tableextension 50143 "I4C Reservation Entry Ext" extends "Reservation Entry"
             SourceBatchName,
             SourceProdOrderLine);
 
-        Rec.SetRange("Lot No.", LotNo);
-        
+        if LotNo <> '' then
+            Rec.SetRange("Lot No.", LotNo);
+
         Rec.SetRange(Rec."Reservation Status", Rec."Reservation Status"::Surplus);
         Rec.SetRange(Positive, true);
     end;
-    
+
     var
         IsLengthItem: Boolean;
 }

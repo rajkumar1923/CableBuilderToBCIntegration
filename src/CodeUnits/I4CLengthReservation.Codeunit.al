@@ -173,8 +173,8 @@ codeunit 50114 "I4C Length Reservation"
             Supply."Variant Code",
             Supply."Location Code",
             Supply."Qty. per UOM");
-
-        TrackingSpecification."Lot No." := Supply."Lot No.";
+        if Supply."Lot No." <> '' then
+            TrackingSpecification."Lot No." := Supply."Lot No.";
     end;
 
     procedure InitTrackingSpecificationFromLength(
@@ -204,6 +204,10 @@ codeunit 50114 "I4C Length Reservation"
     var
         ReservEntry: Record "Reservation Entry";
         ItemLedgerEntry: Record "Item Ledger Entry";
+        SupplyPopulationMgt: Codeunit "I4C Supply Population Mgt";
+        UntrackedQty: Decimal;
+        ReservedQty: Decimal;
+
     begin
         if Supply."Source Type" = Database::"Item Ledger Entry" then begin
             ItemLedgerEntry.Get(Supply."Source Ref. No.");
@@ -212,7 +216,7 @@ codeunit 50114 "I4C Length Reservation"
             exit(ItemLedgerEntry."Remaining Quantity" - ItemLedgerEntry."Reserved Quantity");
         end;
 
-        ReservEntry.I4CFilterSurplusEntriesFromSupply(
+        ReservEntry.I4CFilterSurplusEntries(
             Supply."Source Type",
             Supply."Source Subtype",
             Supply."Source ID",
@@ -224,7 +228,24 @@ codeunit 50114 "I4C Length Reservation"
 
         ReservEntry.CalcSums(ReservEntry."Quantity (Base)");
 
-        exit(ReservEntry."Quantity (Base)");
+        if ReservEntry."Quantity (Base)" <> 0 then begin
+            exit(ReservEntry."Quantity (Base)");
+        end;
+
+        SupplyPopulationMgt.CalcLineUntrackAndReservedQty(
+            Supply."Source Type",
+            Supply."Source Subtype",
+            Supply."Source ID",
+            Supply."Source Ref. No.",
+            Supply."Source Batch Name",
+            Supply."Source Prod. Order Line",
+            Supply."Lot No.",
+            Supply."Remaining Quantity",
+            UntrackedQty,
+            ReservedQty
+        );
+
+        exit(UntrackedQty - ReservedQty);
     end;
 
     procedure GetQtyAvailableBaseFromLength(
@@ -233,7 +254,7 @@ codeunit 50114 "I4C Length Reservation"
         ReservEntry: Record "Reservation Entry";
         ItemLedgerEntry: Record "Item Ledger Entry";
     begin
-        ReservEntry.I4CFilterSurplusEntriesFromSupply(
+        ReservEntry.I4CFilterSurplusEntries(
             SupplyLength."Source Type",
             SupplyLength."Source Subtype",
             SupplyLength."Source ID",
@@ -256,7 +277,7 @@ codeunit 50114 "I4C Length Reservation"
         TotalQty: Decimal;
         NoOfSurplusReserveEntries: Integer;
     begin
-        SurplusReservEntry.I4CFilterSurplusEntriesFromSupply(
+        SurplusReservEntry.I4CFilterSurplusEntries(
             SupplyReservEntry."Source Type",
             SupplyReservEntry."Source Subtype",
             SupplyReservEntry."Source ID",
