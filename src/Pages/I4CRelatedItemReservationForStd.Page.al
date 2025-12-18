@@ -123,7 +123,7 @@ page 50124 "I4C RelatedItem Reserve Std"
 
                     RecRef.GetTable(Rec);
 
-                    Builder.BuildContextForNonLengthRelatedCutting(SessionId, RecRef, SupplyRec);
+                    Builder.BuildForContextForNonLengthRelatedCutting(SessionId, RecRef, SupplyRec);
 
                     case CableParam."Cutting order creation" of
                         "I4C Cutting order creation"::"Production Orders":
